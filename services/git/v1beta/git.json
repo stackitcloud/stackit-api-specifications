@@ -49,6 +49,18 @@
         },
         "style": "simple"
       },
+      "RunnerId": {
+        "description": "The UUID of the STACKIT Git Runner.",
+        "example": "9b266f24-0629-42c3-a5a0-13a9fc3d9a84",
+        "explode": false,
+        "in": "path",
+        "name": "runnerId",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/UUID"
+        },
+        "style": "simple"
+      },
       "Username": {
         "description": "Instance User identifier.",
         "example": "myusername",
@@ -291,6 +303,26 @@
         },
         "required": [
           "name"
+        ]
+      },
+      "CreateRunnerDeprecatedPayload": {
+        "description": "Request a runner to be created supporting the requested list of runtime labels.",
+        "properties": {
+          "familyName": {
+            "description": "The runner's job family name.",
+            "example": "classic",
+            "type": "string"
+          },
+          "labels": {
+            "items": {
+              "example": "stackit-docker",
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "labels"
         ]
       },
       "CreateRunnerPayload": {
@@ -788,6 +820,26 @@
         ],
         "type": "object"
       },
+      "PatchRunnerDeprecatedPayload": {
+        "description": "Request a runner to be updated supporting the requested list of runtime labels.",
+        "properties": {
+          "familyName": {
+            "description": "The runner's job family name.",
+            "example": "classic",
+            "type": "string"
+          },
+          "labels": {
+            "items": {
+              "example": "stackit-docker",
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "labels"
+        ]
+      },
       "PatchRunnerPayload": {
         "description": "Request a runner to be updated supporting the requested list of runtime labels.",
         "properties": {
@@ -913,6 +965,20 @@
           "items": {
             "items": {
               "$ref": "#/components/schemas/RunnerFamily"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "RunnerList": {
+        "description": "A list of STACKIT Git Runners.",
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Runner"
             },
             "type": "array"
           }
@@ -2031,6 +2097,390 @@
     },
     "/v1beta/projects/{projectId}/instances/{instanceId}/runner": {
       "delete": {
+        "deprecated": true,
+        "description": "Deprecated: Use `/v1beta/projects/{projectId}/instances/{instanceId}/runners/{runnerId}` instead.\nDeletes the runner associated to this STACKIT Git instance and destroys all associated data.\n",
+        "operationId": "DeleteRunnerDeprecated",
+        "responses": {
+          "204": {
+            "description": "Runner was deleted."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request."
+          },
+          "401": {
+            "description": "Unauthorized."
+          },
+          "404": {
+            "description": "Not found."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericErrorResponse"
+                }
+              }
+            },
+            "description": "Internal server error."
+          }
+        },
+        "summary": "Delete Runner (deprecated).",
+        "x-stackit-authorization": {
+          "actions": [
+            "git.runner.delete"
+          ],
+          "resource-id": "projectId",
+          "resource-id-type": "dynamic",
+          "resource-type": "project"
+        }
+      },
+      "get": {
+        "deprecated": true,
+        "description": "Deprecated: Use `/v1beta/projects/{projectId}/instances/{instanceId}/runners/{runnerId}` or `/v1beta/projects/{projectId}/instances/{instanceId}/runners` instead.\nRetrieves information about the runner in a STACKIT Git instance.\n",
+        "operationId": "GetRunnerDeprecated",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Runner"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request."
+          },
+          "401": {
+            "description": "Unauthorized."
+          },
+          "404": {
+            "description": "Not found."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericErrorResponse"
+                }
+              }
+            },
+            "description": "Internal server error."
+          }
+        },
+        "summary": "Get Runner information (deprecated).",
+        "x-stackit-authorization": {
+          "actions": [
+            "git.runner.get"
+          ],
+          "resource-id": "projectId",
+          "resource-id-type": "dynamic",
+          "resource-type": "project"
+        }
+      },
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ProjectId"
+        },
+        {
+          "$ref": "#/components/parameters/InstanceId"
+        }
+      ],
+      "patch": {
+        "deprecated": true,
+        "description": "Deprecated: Use `/v1beta/projects/{projectId}/instances/{instanceId}/runners/{runnerId}` instead.\nPatches the Runner information.\n",
+        "operationId": "PatchRunnerDeprecated",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchRunnerDeprecatedPayload"
+              }
+            }
+          },
+          "description": "Runner Definition configuration data.",
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Runner"
+                }
+              }
+            },
+            "description": "Runner was updated."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundErrorResponse"
+                }
+              }
+            },
+            "description": "Runner not found."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorResponse"
+                }
+              }
+            },
+            "description": "Internal server error."
+          }
+        },
+        "summary": "Patch Runner (deprecated).",
+        "x-stackit-authorization": {
+          "actions": [
+            "git.runner.update"
+          ],
+          "resource-id": "projectId",
+          "resource-id-type": "dynamic",
+          "resource-type": "project"
+        }
+      },
+      "post": {
+        "deprecated": true,
+        "description": "Deprecated: Use `/v1beta/projects/{projectId}/instances/{instanceId}/runners` instead.\nCreates a runner associated to this STACKIT Git instance.\n",
+        "operationId": "CreateRunnerDeprecated",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateRunnerDeprecatedPayload"
+              }
+            }
+          },
+          "description": "Runner configuration options.",
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Runner"
+                }
+              }
+            },
+            "description": "Accepted."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request."
+          },
+          "401": {
+            "description": "Unauthorized."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlreadyExistsError"
+                }
+              }
+            },
+            "description": "Conflict."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericErrorResponse"
+                }
+              }
+            },
+            "description": "Internal server error."
+          }
+        },
+        "summary": "Create the runner associated to this instance (deprecated).",
+        "x-stackit-authorization": {
+          "actions": [
+            "git.runner.create"
+          ],
+          "resource-id": "projectId",
+          "resource-id-type": "dynamic",
+          "resource-type": "project"
+        }
+      }
+    },
+    "/v1beta/projects/{projectId}/instances/{instanceId}/runners": {
+      "get": {
+        "description": "Lists all STACKIT Git runners belonging to an instance.\n",
+        "operationId": "ListRunners",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunnerList"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request."
+          },
+          "401": {
+            "description": "Unauthorized."
+          },
+          "404": {
+            "description": "Not found."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericErrorResponse"
+                }
+              }
+            },
+            "description": "Internal server error."
+          }
+        },
+        "summary": "List Runners.",
+        "x-stackit-authorization": {
+          "actions": [
+            "git.runner.list"
+          ],
+          "resource-id": "projectId",
+          "resource-id-type": "dynamic",
+          "resource-type": "project"
+        }
+      },
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ProjectId"
+        },
+        {
+          "$ref": "#/components/parameters/InstanceId"
+        }
+      ],
+      "post": {
+        "description": "Creates a runner associated to this STACKIT Git instance.\n",
+        "operationId": "CreateRunner",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateRunnerPayload"
+              }
+            }
+          },
+          "description": "Runner configuration options.",
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Runner"
+                }
+              }
+            },
+            "description": "Accepted."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request."
+          },
+          "401": {
+            "description": "Unauthorized."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlreadyExistsError"
+                }
+              }
+            },
+            "description": "Conflict."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericErrorResponse"
+                }
+              }
+            },
+            "description": "Internal server error."
+          }
+        },
+        "summary": "Create the runner associated to this instance.",
+        "x-stackit-authorization": {
+          "actions": [
+            "git.runner.create"
+          ],
+          "resource-id": "projectId",
+          "resource-id-type": "dynamic",
+          "resource-type": "project"
+        }
+      }
+    },
+    "/v1beta/projects/{projectId}/instances/{instanceId}/runners/{runnerId}": {
+      "delete": {
         "description": "Deletes the runner associated to this STACKIT Git instance and destroys all associated data.\n",
         "operationId": "DeleteRunner",
         "responses": {
@@ -2131,6 +2581,9 @@
         },
         {
           "$ref": "#/components/parameters/InstanceId"
+        },
+        {
+          "$ref": "#/components/parameters/RunnerId"
         }
       ],
       "patch": {
@@ -2203,75 +2656,6 @@
         "x-stackit-authorization": {
           "actions": [
             "git.runner.update"
-          ],
-          "resource-id": "projectId",
-          "resource-id-type": "dynamic",
-          "resource-type": "project"
-        }
-      },
-      "post": {
-        "description": "Creates the runner associated to this STACKIT Git instance.\n",
-        "operationId": "CreateRunner",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateRunnerPayload"
-              }
-            }
-          },
-          "description": "Runner configuration options.",
-          "required": true
-        },
-        "responses": {
-          "202": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Runner"
-                }
-              }
-            },
-            "description": "Accepted."
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GenericErrorResponse"
-                }
-              }
-            },
-            "description": "Bad Request."
-          },
-          "401": {
-            "description": "Unauthorized."
-          },
-          "409": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AlreadyExistsError"
-                }
-              }
-            },
-            "description": "Conflict."
-          },
-          "500": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GenericErrorResponse"
-                }
-              }
-            },
-            "description": "Internal server error."
-          }
-        },
-        "summary": "Create the runner associated to this instance.",
-        "x-stackit-authorization": {
-          "actions": [
-            "git.runner.create"
           ],
           "resource-id": "projectId",
           "resource-id-type": "dynamic",

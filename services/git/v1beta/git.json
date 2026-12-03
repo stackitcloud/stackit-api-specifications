@@ -107,6 +107,10 @@
             "pattern": "^https://[a-zA-Z0-9\\-\\.]+(\\.[a-zA-Z]{2,})+(/.*)?$",
             "type": "string"
           },
+          "auto_team_removal": {
+            "description": "Whether to automatically remove users from teams when group membership is revoked.",
+            "type": "boolean"
+          },
           "client_id": {
             "description": "The IDP client id to use.",
             "example": "stackit-client",
@@ -118,6 +122,18 @@
             "format": "date-time",
             "maxLength": 48,
             "type": "string"
+          },
+          "group_claim_name": {
+            "description": "The name of the JWT claim used to identify group memberships.",
+            "example": "groups",
+            "type": "string"
+          },
+          "groups": {
+            "description": "Effective group definitions mapping IdP groups to STACKIT Git teams.",
+            "items": {
+              "$ref": "#/components/schemas/GroupDefinition"
+            },
+            "type": "array"
           },
           "icon_url": {
             "description": "The url of the icon to use for this authentication definition.",
@@ -236,6 +252,11 @@
             "pattern": "^https://[a-zA-Z0-9\\-\\.]+(\\.[a-zA-Z]{2,})+(/.*)?$",
             "type": "string"
           },
+          "auto_team_removal": {
+            "default": false,
+            "description": "Whether to automatically remove users from teams when group membership is revoked.",
+            "type": "boolean"
+          },
           "client_id": {
             "description": "The IDP client id to use.",
             "example": "stackit-client",
@@ -246,6 +267,18 @@
             "description": "The IDP client secret to use.",
             "example": "new-client-secret",
             "type": "string"
+          },
+          "group_claim_name": {
+            "description": "The name of the JWT claim used to identify group memberships. Must be set together with groups.",
+            "example": "groups",
+            "type": "string"
+          },
+          "groups": {
+            "description": "Group definitions mapping IdP groups to STACKIT Git teams.",
+            "items": {
+              "$ref": "#/components/schemas/GroupDefinition"
+            },
+            "type": "array"
           },
           "icon_url": {
             "description": "The url of the icon to use for this authentication definition.",
@@ -305,7 +338,8 @@
           "name"
         ]
       },
-      "CreateRunnerDeprecatedPayload": {
+      "CreateLegacyRunnerPayload": {
+        "additionalProperties": false,
         "description": "Request a runner to be created supporting the requested list of runtime labels.",
         "properties": {
           "familyName": {
@@ -318,6 +352,29 @@
               "example": "stackit-docker",
               "type": "string"
             },
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "labels"
+        ]
+      },
+      "CreateOrganizationRunnerPayload": {
+        "additionalProperties": false,
+        "description": "Request a runner to be created supporting the requested list of runtime labels.",
+        "properties": {
+          "familyName": {
+            "description": "The runner's job family name.",
+            "example": "classic",
+            "type": "string"
+          },
+          "labels": {
+            "items": {
+              "example": "stackit-docker",
+              "type": "string"
+            },
+            "minItems": 1,
             "type": "array"
           }
         },
@@ -326,6 +383,7 @@
         ]
       },
       "CreateRunnerPayload": {
+        "additionalProperties": false,
         "description": "Request a runner to be created supporting the requested list of runtime labels.",
         "properties": {
           "familyName": {
@@ -338,6 +396,7 @@
               "example": "stackit-docker",
               "type": "string"
             },
+            "minItems": 1,
             "type": "array"
           }
         },
@@ -463,6 +522,26 @@
         },
         "required": [
           "message"
+        ],
+        "type": "object"
+      },
+      "GroupDefinition": {
+        "properties": {
+          "group": {
+            "description": "Identity provider group identifier.",
+            "example": "git-developers",
+            "type": "string"
+          },
+          "team_mappings": {
+            "description": "Team mapping rows for this group.",
+            "items": {
+              "$ref": "#/components/schemas/TeamMappingRow"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "group"
         ],
         "type": "object"
       },
@@ -739,6 +818,10 @@
             "pattern": "^https://[a-zA-Z0-9\\-\\.]+(\\.[a-zA-Z]{2,})+(/.*)?$",
             "type": "string"
           },
+          "auto_team_removal": {
+            "description": "Whether to automatically remove users from teams when group membership is revoked.",
+            "type": "boolean"
+          },
           "client_id": {
             "description": "The IDP client id to use.",
             "example": "stackit-client",
@@ -749,6 +832,18 @@
             "description": "The IDP client secret to use.",
             "example": "new-client-secret",
             "type": "string"
+          },
+          "group_claim_name": {
+            "description": "The name of the JWT claim used to identify group memberships. Must be set together with groups.",
+            "example": "groups",
+            "type": "string"
+          },
+          "groups": {
+            "description": "Group definitions mapping IdP groups to STACKIT Git teams.",
+            "items": {
+              "$ref": "#/components/schemas/GroupDefinition"
+            },
+            "type": "array"
           },
           "icon_url": {
             "description": "The url of the icon to use for this authentication definition.",
@@ -792,6 +887,26 @@
         },
         "type": "object"
       },
+      "PatchLegacyRunnerPayload": {
+        "description": "Request a runner to be updated supporting the requested list of runtime labels.",
+        "properties": {
+          "familyName": {
+            "description": "The runner's job family name.",
+            "example": "classic",
+            "type": "string"
+          },
+          "labels": {
+            "items": {
+              "example": "stackit-docker",
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "labels"
+        ]
+      },
       "PatchOperation": {
         "description": "Request a STACKIT Git instance to be patch with these properties.",
         "properties": {
@@ -819,26 +934,6 @@
           "path"
         ],
         "type": "object"
-      },
-      "PatchRunnerDeprecatedPayload": {
-        "description": "Request a runner to be updated supporting the requested list of runtime labels.",
-        "properties": {
-          "familyName": {
-            "description": "The runner's job family name.",
-            "example": "classic",
-            "type": "string"
-          },
-          "labels": {
-            "items": {
-              "example": "stackit-docker",
-              "type": "string"
-            },
-            "type": "array"
-          }
-        },
-        "required": [
-          "labels"
-        ]
       },
       "PatchRunnerPayload": {
         "description": "Request a runner to be updated supporting the requested list of runtime labels.",
@@ -900,6 +995,14 @@
               "type": "string"
             },
             "type": "array"
+          },
+          "organization": {
+            "description": "Forgejo organization name (slug, matching `Organization.name`) the runner is scoped to; omitted for global runners. Must not contain `..` or spaces.",
+            "example": "my-org",
+            "maxLength": 40,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9]([a-zA-Z0-9._-]*[a-zA-Z0-9])?$",
+            "type": "string"
           },
           "status": {
             "description": "The current status of the runner.",
@@ -1043,6 +1146,25 @@
         "required": [
           "items"
         ]
+      },
+      "TeamMappingRow": {
+        "properties": {
+          "organization": {
+            "description": "Name of the organization in STACKIT Git.",
+            "example": "my-org",
+            "type": "string"
+          },
+          "team": {
+            "description": "Name of the team within the organization.",
+            "example": "developers",
+            "type": "string"
+          }
+        },
+        "required": [
+          "organization",
+          "team"
+        ],
+        "type": "object"
       },
       "UUID": {
         "description": "Universally Unique Identifier (UUID).",
@@ -2012,6 +2134,158 @@
         }
       ]
     },
+    "/v1beta/projects/{projectId}/instances/{instanceId}/organizations/{org}/runners": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ProjectId"
+        },
+        {
+          "$ref": "#/components/parameters/InstanceId"
+        },
+        {
+          "$ref": "#/components/parameters/Org"
+        }
+      ],
+      "post": {
+        "description": "Creates a runner scoped to a Forgejo organization within this STACKIT Git instance.\n",
+        "operationId": "CreateOrganizationRunner",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateOrganizationRunnerPayload"
+              }
+            }
+          },
+          "description": "Runner configuration options.",
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Runner"
+                }
+              }
+            },
+            "description": "Accepted."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request."
+          },
+          "401": {
+            "description": "Unauthorized."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundErrorResponse"
+                }
+              }
+            },
+            "description": "Instance or organization not found."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlreadyExistsError"
+                }
+              }
+            },
+            "description": "Conflict."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorResponse"
+                }
+              }
+            },
+            "description": "Internal server error."
+          }
+        },
+        "summary": "Create an organization-scoped runner associated to this instance.",
+        "x-stackit-authorization": {
+          "actions": [
+            "git.runner.create"
+          ],
+          "resource-id": "projectId",
+          "resource-id-type": "dynamic",
+          "resource-type": "project"
+        }
+      }
+    },
+    "/v1beta/projects/{projectId}/instances/{instanceId}/organizations/{org}/runners/{runnerId}": {
+      "delete": {
+        "description": "Deletes the organization-scoped runner associated to this STACKIT Git instance and destroys all associated data.\n",
+        "operationId": "DeleteOrganizationRunner",
+        "responses": {
+          "204": {
+            "description": "Runner was deleted."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request."
+          },
+          "401": {
+            "description": "Unauthorized."
+          },
+          "404": {
+            "description": "Not found."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorResponse"
+                }
+              }
+            },
+            "description": "Internal server error."
+          }
+        },
+        "summary": "Delete Organization Runner.",
+        "x-stackit-authorization": {
+          "actions": [
+            "git.runner.delete"
+          ],
+          "resource-id": "projectId",
+          "resource-id-type": "dynamic",
+          "resource-type": "project"
+        }
+      },
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ProjectId"
+        },
+        {
+          "$ref": "#/components/parameters/InstanceId"
+        },
+        {
+          "$ref": "#/components/parameters/Org"
+        },
+        {
+          "$ref": "#/components/parameters/RunnerId"
+        }
+      ]
+    },
     "/v1beta/projects/{projectId}/instances/{instanceId}/organizations/{org}/teams": {
       "get": {
         "description": "Lists all STACKIT Git Organization Teams within an instance. Supports pagination via the\noptional `page` query parameter. Each page returns up to 50 teams.\n",
@@ -2099,7 +2373,7 @@
       "delete": {
         "deprecated": true,
         "description": "Deprecated: Use `/v1beta/projects/{projectId}/instances/{instanceId}/runners/{runnerId}` instead.\nDeletes the runner associated to this STACKIT Git instance and destroys all associated data.\n",
-        "operationId": "DeleteRunnerDeprecated",
+        "operationId": "DeleteLegacyRunner",
         "responses": {
           "204": {
             "description": "Runner was deleted."
@@ -2143,8 +2417,8 @@
       },
       "get": {
         "deprecated": true,
-        "description": "Deprecated: Use `/v1beta/projects/{projectId}/instances/{instanceId}/runners/{runnerId}` or `/v1beta/projects/{projectId}/instances/{instanceId}/runners` instead.\nRetrieves information about the runner in a STACKIT Git instance.\n",
-        "operationId": "GetRunnerDeprecated",
+        "description": "Deprecated: Use `/v1beta/projects/{projectId}/instances/{instanceId}/runners/{runnerId}` or `/v1beta/projects/{projectId}/instances/{instanceId}/runners` instead.\nRetrieves information about the legacy runner in a STACKIT Git instance.\n",
+        "operationId": "GetLegacyRunner",
         "responses": {
           "200": {
             "content": {
@@ -2204,12 +2478,12 @@
       "patch": {
         "deprecated": true,
         "description": "Deprecated: Use `/v1beta/projects/{projectId}/instances/{instanceId}/runners/{runnerId}` instead.\nPatches the Runner information.\n",
-        "operationId": "PatchRunnerDeprecated",
+        "operationId": "PatchLegacyRunner",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/PatchRunnerDeprecatedPayload"
+                "$ref": "#/components/schemas/PatchLegacyRunnerPayload"
               }
             }
           },
@@ -2281,12 +2555,12 @@
       "post": {
         "deprecated": true,
         "description": "Deprecated: Use `/v1beta/projects/{projectId}/instances/{instanceId}/runners` instead.\nCreates a runner associated to this STACKIT Git instance.\n",
-        "operationId": "CreateRunnerDeprecated",
+        "operationId": "CreateLegacyRunner",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CreateRunnerDeprecatedPayload"
+                "$ref": "#/components/schemas/CreateLegacyRunnerPayload"
               }
             }
           },
@@ -2368,7 +2642,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GenericErrorResponse"
+                  "$ref": "#/components/schemas/BadErrorResponse"
                 }
               }
             },
@@ -2384,7 +2658,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GenericErrorResponse"
+                  "$ref": "#/components/schemas/InternalServerErrorResponse"
                 }
               }
             },
@@ -2438,7 +2712,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GenericErrorResponse"
+                  "$ref": "#/components/schemas/BadErrorResponse"
                 }
               }
             },
@@ -2446,6 +2720,16 @@
           },
           "401": {
             "description": "Unauthorized."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundErrorResponse"
+                }
+              }
+            },
+            "description": "Instance not found."
           },
           "409": {
             "content": {
@@ -2461,7 +2745,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GenericErrorResponse"
+                  "$ref": "#/components/schemas/InternalServerErrorResponse"
                 }
               }
             },
@@ -2491,7 +2775,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GenericErrorResponse"
+                  "$ref": "#/components/schemas/BadErrorResponse"
                 }
               }
             },
@@ -2507,7 +2791,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GenericErrorResponse"
+                  "$ref": "#/components/schemas/InternalServerErrorResponse"
                 }
               }
             },
@@ -2542,7 +2826,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GenericErrorResponse"
+                  "$ref": "#/components/schemas/BadErrorResponse"
                 }
               }
             },
@@ -2558,7 +2842,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GenericErrorResponse"
+                  "$ref": "#/components/schemas/InternalServerErrorResponse"
                 }
               }
             },

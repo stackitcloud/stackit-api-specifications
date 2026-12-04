@@ -683,6 +683,49 @@
         },
         "type": "object"
       },
+      "Metering": {
+        "properties": {
+          "denominator": {
+            "description": "Conversion of the quantity value from the quantity input unit to the invoice unit.",
+            "example": 1024,
+            "format": "int64",
+            "type": "integer",
+            "x-order": 4
+          },
+          "hourlyAggregation": {
+            "description": "Aggregation logic to be applied to the sent events within the metering bucket (currently 1 day)",
+            "example": "SUM",
+            "type": "string",
+            "x-order": 5
+          },
+          "isMetered": {
+            "description": "Indicates if the SKU metering is activate (e.g. `True`, `False`)",
+            "example": false,
+            "type": "boolean",
+            "x-order": 1
+          },
+          "meteringType": {
+            "description": "Defines which type of calculation is applied. Either discrete (point-in-time) or continuously (continuous).",
+            "example": "discrete",
+            "type": "string",
+            "x-order": 3
+          },
+          "quantityInputUnit": {
+            "description": "The unit sent in the quantity field of the Consumption API and Metering API.",
+            "example": "Bytes",
+            "type": "string",
+            "x-order": 2
+          }
+        },
+        "required": [
+          "isMetered",
+          "quantityInputUnit",
+          "meteringType",
+          "denominator",
+          "hourlyAggregation"
+        ],
+        "type": "object"
+      },
       "NameFilter": {
         "maxLength": 100,
         "minLength": 1,
@@ -1900,13 +1943,6 @@
             "type": "string",
             "x-order": 25
           },
-          "denominator": {
-            "description": "Conversion of the quantity value from the quantity input unit to the invoice unit.",
-            "example": 1024,
-            "format": "float",
-            "type": "number",
-            "x-order": 23
-          },
           "deprecated": {
             "description": "Attribute that indicates if product is deprecated or not.",
             "example": true,
@@ -1928,14 +1964,14 @@
             "description": "The unit displayed in the Focus Report.",
             "example": "Hours",
             "type": "string",
-            "x-order": 20
+            "x-order": 19
           },
           "focusDocumentation": {
             "description": "The documentation in the Focus Report.",
             "example": "Focus documentation example",
             "nullable": true,
             "type": "string",
-            "x-order": 21
+            "x-order": 20
           },
           "generalProductGroup": {
             "description": "Category designation one level below the generic designation that describes the overall product group to which all the SKUs are allocated to.",
@@ -1943,12 +1979,6 @@
             "nullable": true,
             "type": "string",
             "x-order": 10
-          },
-          "hourlyAggregation": {
-            "description": "Aggregation logic to be applied to the sent events within the metering bucket (currently 1 day)",
-            "example": "SUM",
-            "type": "string",
-            "x-order": 22
           },
           "id": {
             "description": "Unique identifier of the sku in PIM (Stibo)",
@@ -1969,11 +1999,9 @@
             "type": "string",
             "x-order": 8
           },
-          "meteringType": {
-            "description": "Defines which type of calculation is applied. Either discrete (point-in-time) or continuously (continuous).",
-            "example": "discrete",
-            "type": "string",
-            "x-order": 19
+          "metering": {
+            "$ref": "#/components/schemas/Metering",
+            "x-order": 21
           },
           "name": {
             "description": "How the line item will appear on the bill",
@@ -1987,16 +2015,10 @@
             "example": true,
             "nullable": true,
             "type": "boolean",
-            "x-order": 24
+            "x-order": 22
           },
           "product": {
             "$ref": "#/components/schemas/Product"
-          },
-          "quantityInputUnit": {
-            "description": "The unit sent in the quantity field of the Consumption API and Metering API.",
-            "example": "Bytes",
-            "type": "string",
-            "x-order": 18
           },
           "region": {
             "description": "Region of sku",
@@ -2041,7 +2063,7 @@
             "description": "Unit billing",
             "example": "per hour",
             "type": "string",
-            "x-order": 19
+            "x-order": 18
           },
           "validStart": {
             "description": "Date when the current version was approved and became valid in PIM",
@@ -2071,11 +2093,8 @@
           "title",
           "priceListVisibility",
           "unit",
-          "quantityInputUnit",
           "unitBilling",
-          "meteringType",
-          "hourlyAggregation",
-          "denominator",
+          "metering",
           "focusConsumedUnit",
           "region",
           "finOpsFocus"

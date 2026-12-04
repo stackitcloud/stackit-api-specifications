@@ -555,6 +555,44 @@
         },
         "type": "object"
       },
+      "Metering": {
+        "properties": {
+          "denominator": {
+            "description": "Conversion of the quantity value from the quantity input unit to the invoice unit.",
+            "example": 1024,
+            "format": "int64",
+            "type": "integer"
+          },
+          "hourlyAggregation": {
+            "description": "Aggregation logic to be applied to the sent events within the metering bucket (currently 1 day)",
+            "example": "SUM",
+            "type": "string"
+          },
+          "isMetered": {
+            "description": "Indicates if the SKU metering is activate (e.g. `True`, `False`)",
+            "example": false,
+            "type": "boolean"
+          },
+          "meteringType": {
+            "description": "Defines which type of calculation is applied. Either discrete (point-in-time) or continuously (continuous).",
+            "example": "discrete",
+            "type": "string"
+          },
+          "quantityInputUnit": {
+            "description": "The unit sent in the quantity field of the Consumption API and Metering API.",
+            "example": "Bytes",
+            "type": "string"
+          }
+        },
+        "required": [
+          "isMetered",
+          "quantityInputUnit",
+          "meteringType",
+          "denominator",
+          "hourlyAggregation"
+        ],
+        "type": "object"
+      },
       "NetworkSpecificAttributes": {
         "properties": {
           "connectionLimitPerLoadBalancer": {
@@ -1005,12 +1043,9 @@
               "title",
               "priceListVisibility",
               "unit",
-              "quantityInputUnit",
               "unitBilling",
-              "meteringType",
+              "metering",
               "focusConsumedUnit",
-              "hourlyAggregation",
-              "denominator",
               "region",
               "prices",
               "finOpsFocus"
@@ -1086,12 +1121,6 @@
             "nullable": true,
             "type": "boolean"
           },
-          "denominator": {
-            "description": "Conversion of the quantity value from the quantity input unit to the invoice unit.",
-            "example": 1024,
-            "format": "float",
-            "type": "number"
-          },
           "deprecated": {
             "description": "Attribute that indicates if product is deprecated or not.",
             "example": "yes",
@@ -1124,11 +1153,6 @@
             "nullable": true,
             "type": "string"
           },
-          "hourlyAggregation": {
-            "description": "Aggregation logic to be applied to the sent events within the metering bucket (currently 1 day)",
-            "example": "SUM",
-            "type": "string"
-          },
           "id": {
             "description": "SKU ID \\ Complete SAP article number with prefix. Will be shown on the invoice like this",
             "example": "ST-01234567",
@@ -1151,10 +1175,8 @@
             "nullable": true,
             "type": "string"
           },
-          "meteringType": {
-            "description": "Defines which type of calculation is applied. Either discrete (point-in-time) or continuously (continuous).",
-            "example": "discrete",
-            "type": "string"
+          "metering": {
+            "$ref": "#/components/schemas/Metering"
           },
           "metric": {
             "description": "Metric of service",
@@ -1191,11 +1213,6 @@
             "description": "Generic product (e.g. `Windows Server`, `Server Backup Management`, `Server`)",
             "example": "Windows Server",
             "nullable": true,
-            "type": "string"
-          },
-          "quantityInputUnit": {
-            "description": "The unit sent in the quantity field of the Consumption API and Metering API.",
-            "example": "Bytes",
             "type": "string"
           },
           "rateType": {

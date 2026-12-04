@@ -1,7 +1,7 @@
 {
   "components": {
     "schemas": {
-      "AclResponse": {
+      "ACLResponse": {
         "properties": {
           "acl": {
             "description": "List of configured CIDR network blocks.",
@@ -31,45 +31,12 @@
         ],
         "type": "string"
       },
-      "AlertConfigReceiverResponse": {
-        "properties": {
-          "emailConfigs": {
-            "description": "Email configurations.",
-            "items": {
-              "$ref": "#/components/schemas/EmailConfigDataWithoutCredentials"
-            },
-            "type": "array"
-          },
-          "name": {
-            "description": "The name of the receiver.\n\n**Additional Validators:**\n* Must be unique\n* Allowed characters: a-zA-Z0-9-",
-            "type": "string"
-          },
-          "opsgenieConfigs": {
-            "description": "Configuration for ops genie.",
-            "items": {
-              "$ref": "#/components/schemas/OpsGenieDataWithoutCredentialsConfig"
-            },
-            "type": "array"
-          },
-          "webHookConfigs": {
-            "description": "A list of webhook configurations to send notifications to HTTP endpoints. Supports standard webhooks as well as special integrations like Microsoft Teams and Google Chat.",
-            "items": {
-              "$ref": "#/components/schemas/WebHookData"
-            },
-            "type": "array"
-          }
-        },
-        "required": [
-          "name"
-        ],
-        "type": "object"
-      },
       "AlertConfigResponse": {
         "properties": {
           "global": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/GlobalDataWithoutCredentials"
+                "$ref": "#/components/schemas/GlobalResponse"
               }
             ],
             "description": "Global config. If nothing passed the default argus config will be used. It is only possible to update the entire global part, not individual attributes."
@@ -77,21 +44,21 @@
           "inhibitRules": {
             "description": "A list of inhibition rules.",
             "items": {
-              "$ref": "#/components/schemas/InhibitRulesData"
+              "$ref": "#/components/schemas/InhibitRulesResponse"
             },
             "type": "array"
           },
           "receivers": {
             "description": "A list of notification receivers.",
             "items": {
-              "$ref": "#/components/schemas/AlertConfigReceiverResponse"
+              "$ref": "#/components/schemas/ReceiverResponse"
             },
             "type": "array"
           },
           "route": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/RouteData"
+                "$ref": "#/components/schemas/RouteResponse"
               }
             ],
             "description": "The root node of the routing tree."
@@ -103,132 +70,7 @@
         ],
         "type": "object"
       },
-      "AlertGroup": {
-        "properties": {
-          "interval": {
-            "default": "60s",
-            "description": "How often rules are evaluated. Send `null` during an update to reset this field to the default.\n\n**Additional Validators:**\n* Must be a valid time string\n* Must be \u003e=60s",
-            "maxLength": 8,
-            "minLength": 2,
-            "type": "string"
-          },
-          "name": {
-            "description": "The name of the metrics alert group.\n\n**Additional Validators:**\n* Must be unique\n* Allowed characters: a-zA-Z0-9-",
-            "maxLength": 200,
-            "type": "string"
-          },
-          "rules": {
-            "description": "Rules for the metrics alerts.",
-            "items": {
-              "$ref": "#/components/schemas/AlertRuleRecord"
-            },
-            "type": "array"
-          }
-        },
-        "required": [
-          "name",
-          "rules"
-        ],
-        "type": "object"
-      },
-      "AlertRuleRecord": {
-        "properties": {
-          "alert": {
-            "description": "The name of the alert.\n\n**Additional Validators:**\n* Must be unique\n* Allowed characters: a-zA-Z0-9-\n* Required if `record` is not used in this rule, otherwise not allowed",
-            "maxLength": 200,
-            "type": "string"
-          },
-          "annotations": {
-            "additionalProperties": {
-              "maxLength": 200,
-              "type": "string"
-            },
-            "description": "Map of `key:value`. Annotations to add to each alert.\n\n**Additional Validators:**\n* Must not contain more than 5 keys\n* Each key must not be longer than 200 characters\n* Is not allowed to use when `record` is used in this rule",
-            "type": "object"
-          },
-          "expr": {
-            "description": "The PromQL expression to evaluate to create alerts when using the `alert` attribute in, this rule, or to create a metric when using the `record` attribute.",
-            "maxLength": 2000,
-            "type": "string"
-          },
-          "for": {
-            "default": "0s",
-            "description": "Alerts are considered firing once they have been returned for this long. Alerts which have not yet fired for long enough are considered pending.\n\n**Additional Validators:**\n* Must be a valid time string\n* Is not allowed to use when `record` is used in this rule",
-            "maxLength": 8,
-            "minLength": 2,
-            "type": "string"
-          },
-          "labels": {
-            "additionalProperties": {
-              "maxLength": 200,
-              "type": "string"
-            },
-            "description": "Map of `key:value`. Labels to add or overwrite for each alert.\n\n**Additional Validators:**\n* Must not contain more than 10 keys\n* Each key must not be longer than 200 characters",
-            "type": "object"
-          },
-          "record": {
-            "description": "The name of the metric. When this attribute is used, an recording rule will be created.\n\n**Additional Validators:**\n* Must be unique\n* Allowed characters: a-zA-Z0-9:_\n* Required if `alert` is not used in this rule, otherwise not allowed",
-            "maxLength": 300,
-            "type": "string"
-          }
-        },
-        "required": [
-          "expr"
-        ],
-        "type": "object"
-      },
-      "AlertRuleRecordRequest": {
-        "properties": {
-          "alert": {
-            "description": "The name of the alert.\n\n**Additional Validators:**\n* Must be unique\n* Allowed characters: a-zA-Z0-9-\n* Required if `record` is not used in this rule, otherwise not allowed",
-            "maxLength": 200,
-            "minLength": 1,
-            "type": "string"
-          },
-          "annotations": {
-            "additionalProperties": {
-              "maxLength": 200,
-              "minLength": 1,
-              "type": "string"
-            },
-            "description": "Map of `key:value`. Annotations to add to each alert.\n\n**Additional Validators:**\n* Must not contain more than 5 keys\n* Each key must not be longer than 200 characters\n* Is not allowed to use when `record` is used in this rule",
-            "type": "object"
-          },
-          "expr": {
-            "description": "The PromQL expression to evaluate to create alerts when using the `alert` attribute in, this rule, or to create a metric when using the `record` attribute.",
-            "maxLength": 2000,
-            "minLength": 1,
-            "type": "string"
-          },
-          "for": {
-            "default": "0s",
-            "description": "Alerts are considered firing once they have been returned for this long. Alerts which have not yet fired for long enough are considered pending.\n\n**Additional Validators:**\n* Must be a valid time string\n* Is not allowed to use when `record` is used in this rule",
-            "maxLength": 8,
-            "minLength": 2,
-            "type": "string"
-          },
-          "labels": {
-            "additionalProperties": {
-              "maxLength": 200,
-              "minLength": 1,
-              "type": "string"
-            },
-            "description": "Map of `key:value`. Labels to add or overwrite for each alert.\n\n**Additional Validators:**\n* Must not contain more than 10 keys\n* Each key must not be longer than 200 characters",
-            "type": "object"
-          },
-          "record": {
-            "description": "The name of the metric. When this attribute is used, an recording rule will be created.\n\n**Additional Validators:**\n* Must be unique\n* Allowed characters: a-zA-Z0-9:_\n* Required if `alert` is not used in this rule, otherwise not allowed",
-            "maxLength": 300,
-            "minLength": 1,
-            "type": "string"
-          }
-        },
-        "required": [
-          "expr"
-        ],
-        "type": "object"
-      },
-      "AlertingData": {
+      "AlertingEndpoint": {
         "properties": {
           "alertmanagerUiUrl": {
             "description": "URL to access the Alertmanager UI.",
@@ -382,7 +224,7 @@
           "webHookConfigs": {
             "description": "A list of webhook configurations to send notifications to HTTP endpoints. Supports standard webhooks as well as special integrations like Microsoft Teams and Google Chat.",
             "items": {
-              "$ref": "#/components/schemas/WebHookRequest"
+              "$ref": "#/components/schemas/WebhookConfigRequest"
             },
             "type": "array"
           }
@@ -533,7 +375,7 @@
           "rules": {
             "description": "Rules for the logs alerts.",
             "items": {
-              "$ref": "#/components/schemas/LogsAlertRuleRecordRequest"
+              "$ref": "#/components/schemas/LogsAlertRecordRuleRequest"
             },
             "type": "array"
           }
@@ -562,7 +404,7 @@
           "rules": {
             "description": "Rules for the metrics alerts.",
             "items": {
-              "$ref": "#/components/schemas/AlertRuleRecordRequest"
+              "$ref": "#/components/schemas/MetricsAlertRecordRuleRequest"
             },
             "type": "array"
           }
@@ -695,131 +537,6 @@
         ],
         "type": "object"
       },
-      "CreateScrapeConfig": {
-        "properties": {
-          "basicAuth": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/BasicAuth"
-              }
-            ],
-            "description": "Basic authentication credentials for scraping targets."
-          },
-          "honorLabels": {
-            "default": false,
-            "description": "Controls how Prometheus handles conflicts between labels. Send `null` during an update to reset this field to the default.",
-            "type": "boolean"
-          },
-          "honorTimestamps": {
-            "default": false,
-            "description": "Controls whether Prometheus respects the timestamps present in scraped data. Send `null` during an update to reset this field to the default.",
-            "type": "boolean"
-          },
-          "httpSdConfigs": {
-            "description": "HTTP-based service discovery configurations.",
-            "items": {
-              "$ref": "#/components/schemas/HTTPServiceSD"
-            },
-            "type": "array"
-          },
-          "jobName": {
-            "description": "The job name assigned to scraped metrics by default.\n\n**Additional Validators:**\n* Allowed characters: a-zA-Z0-9-",
-            "maxLength": 200,
-            "minLength": 1,
-            "type": "string"
-          },
-          "metricRelabelConfigs": {
-            "description": "Metric relabeling configurations.",
-            "items": {
-              "$ref": "#/components/schemas/MetricRelabelConfig"
-            },
-            "type": "array"
-          },
-          "metricsPath": {
-            "default": "/metrics",
-            "description": "The HTTP resource path on which to fetch metrics from targets. Send `null` during an update to reset this field to the default.",
-            "maxLength": 200,
-            "type": "string"
-          },
-          "oauth2": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/OAuth2"
-              }
-            ],
-            "description": "OAuth2 authentication configuration."
-          },
-          "params": {
-            "additionalProperties": {
-              "items": {
-                "maxLength": 200,
-                "minLength": 1,
-                "type": "string"
-              },
-              "maxItems": 5,
-              "type": "array"
-            },
-            "description": "Optional HTTP URL parameters.\n\n**Additional Validators:**\n* Must not contain more than 5 keys\n* Each key must not be longer than 200 characters",
-            "type": "object"
-          },
-          "proxyUrl": {
-            "description": "Optional proxy URL.",
-            "maxLength": 2048,
-            "type": "string"
-          },
-          "sampleLimit": {
-            "default": 5000,
-            "description": "Per-scrape limit on number of scraped samples that will be accepted. Send `null` during an update to reset this field to the default.",
-            "format": "int32",
-            "maximum": 1000000000,
-            "minimum": 1,
-            "type": "integer"
-          },
-          "scheme": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/SchemeEnum"
-              }
-            ],
-            "default": "http",
-            "description": "Configures the protocol scheme used for requests. Send `null` during an update to reset this field to the default.\n\n* `http` - http\n* `https` - https"
-          },
-          "scrapeInterval": {
-            "description": "How frequently to scrape targets from this job.\n\n**Additional Validators:**\n* The minimum interval is `60s`.",
-            "maxLength": 8,
-            "minLength": 2,
-            "type": "string"
-          },
-          "scrapeTimeout": {
-            "description": "Per-scrape timeout when scraping this job.\n\n**Additional Validators:**\n* Must be smaller than scrapeInterval.",
-            "maxLength": 8,
-            "minLength": 2,
-            "type": "string"
-          },
-          "staticConfigs": {
-            "description": "List of static target configurations including URLs and labels.",
-            "items": {
-              "$ref": "#/components/schemas/StaticConfigs"
-            },
-            "type": "array"
-          },
-          "tlsConfig": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/TLSConfig"
-              }
-            ],
-            "description": "TLS configuration for encrypted scraping."
-          }
-        },
-        "required": [
-          "jobName",
-          "scrapeInterval",
-          "scrapeTimeout",
-          "staticConfigs"
-        ],
-        "type": "object"
-      },
       "CreateScrapeConfigPayload": {
         "properties": {
           "basicAuth": {
@@ -877,7 +594,7 @@
           "oauth2": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/OAuth2Request"
+                "$ref": "#/components/schemas/OAuthTwoRequest"
               }
             ],
             "description": "OAuth2 authentication configuration."
@@ -933,7 +650,7 @@
           "staticConfigs": {
             "description": "List of static target configurations including URLs and labels.",
             "items": {
-              "$ref": "#/components/schemas/StaticConfigsRequest"
+              "$ref": "#/components/schemas/StaticConfigRequest"
             },
             "type": "array"
           },
@@ -1018,53 +735,6 @@
         ],
         "type": "object"
       },
-      "ElasticsearchChecksResponse": {
-        "properties": {
-          "elasticsearchChecks": {
-            "items": {
-              "$ref": "#/components/schemas/ElasticsearchCheckResponse"
-            },
-            "maxItems": 100,
-            "type": "array"
-          }
-        },
-        "required": [
-          "elasticsearchChecks"
-        ],
-        "type": "object"
-      },
-      "EmailConfigDataWithoutCredentials": {
-        "properties": {
-          "authIdentity": {
-            "description": "SMTP authentication information.",
-            "type": "string"
-          },
-          "authUsername": {
-            "description": "SMTP authentication username.",
-            "type": "string"
-          },
-          "from": {
-            "description": "The sender address.",
-            "type": "string"
-          },
-          "sendResolved": {
-            "description": "Send a notification when an alert is resolved.",
-            "type": "boolean"
-          },
-          "smarthost": {
-            "description": "The SMTP host through which emails are sent.\n\n**Additional Validators:**\n* Allowed characters: a-zA-Z0-9.-:",
-            "type": "string"
-          },
-          "to": {
-            "description": "The email address to send notifications to.",
-            "type": "string"
-          }
-        },
-        "required": [
-          "to"
-        ],
-        "type": "object"
-      },
       "EmailConfigRequest": {
         "properties": {
           "authIdentity": {
@@ -1117,12 +787,44 @@
         ],
         "type": "object"
       },
-      "Endpoints": {
+      "EmailConfigResponse": {
+        "properties": {
+          "authIdentity": {
+            "description": "SMTP authentication information.",
+            "type": "string"
+          },
+          "authUsername": {
+            "description": "SMTP authentication username.",
+            "type": "string"
+          },
+          "from": {
+            "description": "The sender address.",
+            "type": "string"
+          },
+          "sendResolved": {
+            "description": "Send a notification when an alert is resolved.",
+            "type": "boolean"
+          },
+          "smarthost": {
+            "description": "The SMTP host through which emails are sent.\n\n**Additional Validators:**\n* Allowed characters: a-zA-Z0-9.-:",
+            "type": "string"
+          },
+          "to": {
+            "description": "The email address to send notifications to.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "to"
+        ],
+        "type": "object"
+      },
+      "Endpoint": {
         "properties": {
           "alerting": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/AlertingData"
+                "$ref": "#/components/schemas/AlertingEndpoint"
               }
             ],
             "description": "Included if instances uses an observability or monitoring plan."
@@ -1130,7 +832,7 @@
           "frontend": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/FrontendEndpointData"
+                "$ref": "#/components/schemas/FrontendEndpoint"
               }
             ],
             "description": "Included if instances uses an observability, monitoring or frontend plan."
@@ -1138,7 +840,7 @@
           "logs": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/LogsData"
+                "$ref": "#/components/schemas/LogsEndpoint"
               }
             ],
             "description": "Included if instances uses an observability plan."
@@ -1146,7 +848,7 @@
           "metrics": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/MetricsData"
+                "$ref": "#/components/schemas/MetricsEndpoint"
               }
             ],
             "description": "Included if instances uses an observability or monitoring plan."
@@ -1154,7 +856,7 @@
           "metricsEndpoint": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/MetricsEndpointData"
+                "$ref": "#/components/schemas/MetricsEndpointEndpoint"
               }
             ],
             "description": "Included if instances uses a metrics endpoint plan."
@@ -1162,7 +864,7 @@
           "traces": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/TracesData"
+                "$ref": "#/components/schemas/TracesEndpoint"
               }
             ],
             "description": "Included if instances uses an observability plan."
@@ -1197,7 +899,7 @@
         },
         "type": "object"
       },
-      "FrontendEndpointData": {
+      "FrontendEndpoint": {
         "properties": {
           "grafanaUiUrl": {
             "description": "URL to access the Grafana UI.",
@@ -1208,35 +910,6 @@
         "required": [
           "grafanaUiUrl"
         ],
-        "type": "object"
-      },
-      "GlobalDataWithoutCredentials": {
-        "properties": {
-          "opsgenieApiUrl": {
-            "description": "The OpsGenie API url.",
-            "type": "string"
-          },
-          "resolveTimeout": {
-            "description": "`resolveTimeout` is the default value used by Alertmanager if the alert does not include `EndsAt`, after this time passes it can declare the alert as resolved if it has not been updated. This has no impact on alerts from Prometheus, as they always include `EndsAt`.\n\n**Additional Validators:**\n* Must be a valid time format",
-            "type": "string"
-          },
-          "smtpAuthIdentity": {
-            "description": "Auth identity.",
-            "type": "string"
-          },
-          "smtpAuthUsername": {
-            "description": "SMTP Auth using CRAM-MD5, LOGIN and PLAIN. If empty, Alertmanager doesn't authenticate to the SMTP server.",
-            "type": "string"
-          },
-          "smtpFrom": {
-            "description": "The default SMTP From header field.",
-            "type": "string"
-          },
-          "smtpSmarthost": {
-            "description": "The default SMTP smarthost used for sending emails, including port number. Port number usually is 25, or 587 for SMTP over TLS (sometimes referred to as STARTTLS).\n\n**Additional Validators:**\n* Allowed characters: a-zA-Z0-9.-:",
-            "type": "string"
-          }
-        },
         "type": "object"
       },
       "GlobalRequest": {
@@ -1291,6 +964,35 @@
             "description": "The default SMTP smarthost used for sending emails, including port number. Port number usually is 25, or 587 for SMTP over TLS (sometimes referred to as STARTTLS).\n\n**Additional Validators:**\n* Allowed characters: a-zA-Z0-9.-:",
             "maxLength": 200,
             "minLength": 1,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "GlobalResponse": {
+        "properties": {
+          "opsgenieApiUrl": {
+            "description": "The OpsGenie API url.",
+            "type": "string"
+          },
+          "resolveTimeout": {
+            "description": "`resolveTimeout` is the default value used by Alertmanager if the alert does not include `EndsAt`, after this time passes it can declare the alert as resolved if it has not been updated. This has no impact on alerts from Prometheus, as they always include `EndsAt`.\n\n**Additional Validators:**\n* Must be a valid time format",
+            "type": "string"
+          },
+          "smtpAuthIdentity": {
+            "description": "Auth identity.",
+            "type": "string"
+          },
+          "smtpAuthUsername": {
+            "description": "SMTP Auth using CRAM-MD5, LOGIN and PLAIN. If empty, Alertmanager doesn't authenticate to the SMTP server.",
+            "type": "string"
+          },
+          "smtpFrom": {
+            "description": "The default SMTP From header field.",
+            "type": "string"
+          },
+          "smtpSmarthost": {
+            "description": "The default SMTP smarthost used for sending emails, including port number. Port number usually is 25, or 587 for SMTP over TLS (sometimes referred to as STARTTLS).\n\n**Additional Validators:**\n* Allowed characters: a-zA-Z0-9.-:",
             "type": "string"
           }
         },
@@ -1522,7 +1224,7 @@
           "oauth2": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/OAuth2"
+                "$ref": "#/components/schemas/OAuthTwo"
               }
             ],
             "description": "OAuth2 authentication configuration."
@@ -1566,7 +1268,7 @@
           "oauth2": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/OAuth2Request"
+                "$ref": "#/components/schemas/OAuthTwoRequest"
               }
             ],
             "description": "OAuth2 authentication configuration."
@@ -1616,47 +1318,6 @@
         ],
         "type": "object"
       },
-      "HttpChecksResponse": {
-        "properties": {
-          "httpChecks": {
-            "items": {
-              "$ref": "#/components/schemas/HttpCheckResponse"
-            },
-            "maxItems": 100,
-            "type": "array"
-          }
-        },
-        "required": [
-          "httpChecks"
-        ],
-        "type": "object"
-      },
-      "InhibitRulesData": {
-        "properties": {
-          "equal": {
-            "description": "Labels whose values must match in the source and target alerts for the inhibition rule to apply.",
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          },
-          "sourceMatchers": {
-            "description": "Matchers for alerts whose presence activates the inhibition rule.",
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          },
-          "targetMatchers": {
-            "description": "Matchers for alerts muted when the inhibition rule is active.",
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          }
-        },
-        "type": "object"
-      },
       "InhibitRulesRequest": {
         "properties": {
           "equal": {
@@ -1692,12 +1353,38 @@
         },
         "type": "object"
       },
+      "InhibitRulesResponse": {
+        "properties": {
+          "equal": {
+            "description": "Labels whose values must match in the source and target alerts for the inhibition rule to apply.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "sourceMatchers": {
+            "description": "Matchers for alerts whose presence activates the inhibition rule.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "targetMatchers": {
+            "description": "Matchers for alerts muted when the inhibition rule is active.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
       "InstanceResponse": {
         "properties": {
           "endpoints": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/Endpoints"
+                "$ref": "#/components/schemas/Endpoint"
               }
             ],
             "description": "Grouped endpoints and URLs for this instance based on the plan type."
@@ -1765,7 +1452,7 @@
         },
         "type": "object"
       },
-      "ListBackupResponse": {
+      "ListBackupsResponse": {
         "properties": {
           "alertConfigBackups": {
             "description": "List of available alertConfig backups (ISO 8601 format).",
@@ -1832,12 +1519,77 @@
         ],
         "type": "object"
       },
+      "ListElasticsearchChecksResponse": {
+        "properties": {
+          "elasticsearchChecks": {
+            "items": {
+              "$ref": "#/components/schemas/ElasticsearchCheckResponse"
+            },
+            "maxItems": 100,
+            "type": "array"
+          }
+        },
+        "required": [
+          "elasticsearchChecks"
+        ],
+        "type": "object"
+      },
+      "ListHttpChecksResponse": {
+        "properties": {
+          "httpChecks": {
+            "items": {
+              "$ref": "#/components/schemas/HttpCheckResponse"
+            },
+            "maxItems": 100,
+            "type": "array"
+          }
+        },
+        "required": [
+          "httpChecks"
+        ],
+        "type": "object"
+      },
+      "ListInstances": {
+        "properties": {
+          "instanceId": {
+            "description": "Unique UUID of the instance.",
+            "format": "uuid",
+            "readOnly": true,
+            "type": "string"
+          },
+          "name": {
+            "description": "Human-readable name of the instance.",
+            "type": "string"
+          },
+          "planName": {
+            "description": "Name of the plan.",
+            "readOnly": true,
+            "type": "string"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StatusEnum"
+              }
+            ],
+            "description": "Current provisioning status of the instance.",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "instanceId",
+          "name",
+          "planName",
+          "status"
+        ],
+        "type": "object"
+      },
       "ListInstancesResponse": {
         "properties": {
           "instances": {
             "description": "List of all instances inside the project.",
             "items": {
-              "$ref": "#/components/schemas/ProjectInstance"
+              "$ref": "#/components/schemas/ListInstances"
             },
             "type": "array"
           }
@@ -1865,7 +1617,7 @@
         "properties": {
           "data": {
             "items": {
-              "$ref": "#/components/schemas/AlertGroup"
+              "$ref": "#/components/schemas/MetricsAlertGroup"
             },
             "type": "array"
           }
@@ -1980,6 +1732,21 @@
         ],
         "type": "object"
       },
+      "ListReceiversResponse": {
+        "properties": {
+          "receivers": {
+            "description": "A list of notification receivers.",
+            "items": {
+              "$ref": "#/components/schemas/ReceiverResponse"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "receivers"
+        ],
+        "type": "object"
+      },
       "ListRedisChecksResponse": {
         "properties": {
           "redisChecks": {
@@ -2053,7 +1820,7 @@
           "rules": {
             "description": "Rules for the logs alerts.",
             "items": {
-              "$ref": "#/components/schemas/LogsAlertRuleRecord"
+              "$ref": "#/components/schemas/LogsAlertRecordRule"
             },
             "type": "array"
           }
@@ -2064,7 +1831,7 @@
         ],
         "type": "object"
       },
-      "LogsAlertRuleRecord": {
+      "LogsAlertRecordRule": {
         "properties": {
           "alert": {
             "description": "The name of the alert.\n\n**Additional Validators:**\n* Must be unique\n* Allowed characters: a-zA-Z0-9-\n* Required if `record` is not used in this rule, otherwise not allowed",
@@ -2110,7 +1877,7 @@
         ],
         "type": "object"
       },
-      "LogsAlertRuleRecordRequest": {
+      "LogsAlertRecordRuleRequest": {
         "properties": {
           "alert": {
             "description": "The name of the alert.\n\n**Additional Validators:**\n* Must be unique\n* Allowed characters: a-zA-Z0-9-\n* Required if `record` is not used in this rule, otherwise not allowed",
@@ -2176,7 +1943,7 @@
         ],
         "type": "object"
       },
-      "LogsData": {
+      "LogsEndpoint": {
         "properties": {
           "datasourceUrl": {
             "description": "URL to integrate logs as datasource to e.g. Grafana.",
@@ -2321,6 +2088,131 @@
         },
         "type": "object"
       },
+      "MetricsAlertGroup": {
+        "properties": {
+          "interval": {
+            "default": "60s",
+            "description": "How often rules are evaluated. Send `null` during an update to reset this field to the default.\n\n**Additional Validators:**\n* Must be a valid time string\n* Must be \u003e=60s",
+            "maxLength": 8,
+            "minLength": 2,
+            "type": "string"
+          },
+          "name": {
+            "description": "The name of the metrics alert group.\n\n**Additional Validators:**\n* Must be unique\n* Allowed characters: a-zA-Z0-9-",
+            "maxLength": 200,
+            "type": "string"
+          },
+          "rules": {
+            "description": "Rules for the metrics alerts.",
+            "items": {
+              "$ref": "#/components/schemas/MetricsAlertRecordRule"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "rules"
+        ],
+        "type": "object"
+      },
+      "MetricsAlertRecordRule": {
+        "properties": {
+          "alert": {
+            "description": "The name of the alert.\n\n**Additional Validators:**\n* Must be unique\n* Allowed characters: a-zA-Z0-9-\n* Required if `record` is not used in this rule, otherwise not allowed",
+            "maxLength": 200,
+            "type": "string"
+          },
+          "annotations": {
+            "additionalProperties": {
+              "maxLength": 200,
+              "type": "string"
+            },
+            "description": "Map of `key:value`. Annotations to add to each alert.\n\n**Additional Validators:**\n* Must not contain more than 5 keys\n* Each key must not be longer than 200 characters\n* Is not allowed to use when `record` is used in this rule",
+            "type": "object"
+          },
+          "expr": {
+            "description": "The PromQL expression to evaluate to create alerts when using the `alert` attribute in, this rule, or to create a metric when using the `record` attribute.",
+            "maxLength": 2000,
+            "type": "string"
+          },
+          "for": {
+            "default": "0s",
+            "description": "Alerts are considered firing once they have been returned for this long. Alerts which have not yet fired for long enough are considered pending.\n\n**Additional Validators:**\n* Must be a valid time string\n* Is not allowed to use when `record` is used in this rule",
+            "maxLength": 8,
+            "minLength": 2,
+            "type": "string"
+          },
+          "labels": {
+            "additionalProperties": {
+              "maxLength": 200,
+              "type": "string"
+            },
+            "description": "Map of `key:value`. Labels to add or overwrite for each alert.\n\n**Additional Validators:**\n* Must not contain more than 10 keys\n* Each key must not be longer than 200 characters",
+            "type": "object"
+          },
+          "record": {
+            "description": "The name of the metric. When this attribute is used, an recording rule will be created.\n\n**Additional Validators:**\n* Must be unique\n* Allowed characters: a-zA-Z0-9:_\n* Required if `alert` is not used in this rule, otherwise not allowed",
+            "maxLength": 300,
+            "type": "string"
+          }
+        },
+        "required": [
+          "expr"
+        ],
+        "type": "object"
+      },
+      "MetricsAlertRecordRuleRequest": {
+        "properties": {
+          "alert": {
+            "description": "The name of the alert.\n\n**Additional Validators:**\n* Must be unique\n* Allowed characters: a-zA-Z0-9-\n* Required if `record` is not used in this rule, otherwise not allowed",
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "annotations": {
+            "additionalProperties": {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            "description": "Map of `key:value`. Annotations to add to each alert.\n\n**Additional Validators:**\n* Must not contain more than 5 keys\n* Each key must not be longer than 200 characters\n* Is not allowed to use when `record` is used in this rule",
+            "type": "object"
+          },
+          "expr": {
+            "description": "The PromQL expression to evaluate to create alerts when using the `alert` attribute in, this rule, or to create a metric when using the `record` attribute.",
+            "maxLength": 2000,
+            "minLength": 1,
+            "type": "string"
+          },
+          "for": {
+            "default": "0s",
+            "description": "Alerts are considered firing once they have been returned for this long. Alerts which have not yet fired for long enough are considered pending.\n\n**Additional Validators:**\n* Must be a valid time string\n* Is not allowed to use when `record` is used in this rule",
+            "maxLength": 8,
+            "minLength": 2,
+            "type": "string"
+          },
+          "labels": {
+            "additionalProperties": {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            "description": "Map of `key:value`. Labels to add or overwrite for each alert.\n\n**Additional Validators:**\n* Must not contain more than 10 keys\n* Each key must not be longer than 200 characters",
+            "type": "object"
+          },
+          "record": {
+            "description": "The name of the metric. When this attribute is used, an recording rule will be created.\n\n**Additional Validators:**\n* Must be unique\n* Allowed characters: a-zA-Z0-9:_\n* Required if `alert` is not used in this rule, otherwise not allowed",
+            "maxLength": 300,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "expr"
+        ],
+        "type": "object"
+      },
       "MetricsConfigResponse": {
         "properties": {
           "metricsRetentionTime1h": {
@@ -2352,7 +2244,7 @@
         ],
         "type": "object"
       },
-      "MetricsData": {
+      "MetricsEndpoint": {
         "properties": {
           "datasourceUrl": {
             "description": "URL to integrate metrics as datasource to e.g. Grafana",
@@ -2383,7 +2275,7 @@
         ],
         "type": "object"
       },
-      "MetricsEndpointData": {
+      "MetricsEndpointEndpoint": {
         "properties": {
           "remoteWriteUrl": {
             "description": "URL to ingest metrics via remote write.",
@@ -2438,6 +2330,121 @@
         ],
         "type": "object"
       },
+      "NestedRouteRequest": {
+        "properties": {
+          "continue": {
+            "default": false,
+            "description": "Whether an alert should continue matching subsequent sibling nodes.",
+            "type": "boolean"
+          },
+          "groupBy": {
+            "description": "The labels by which incoming alerts are grouped together. For example, multiple alerts coming in for `cluster=A` and `alertname=LatencyHigh` would be batched into a single group. To aggregate by all possible labels use the special value `...` as the sole label name, for example: `\"group_by\": [\"...\"]`. This effectively disables aggregation entirely, passing through all alerts as-is. This is unlikely to be what you want, unless you have a very low alert volume or your upstream notification system performs its own grouping.",
+            "items": {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 5,
+            "type": "array"
+          },
+          "groupInterval": {
+            "description": "How long to wait before sending a notification about new alerts that are added to a group of alerts for which an initial notification has already been sent. (Usually ~5m or more.)\n\n**Additional Validators:**\n* Must be a valid time format",
+            "maxLength": 8,
+            "minLength": 2,
+            "type": "string"
+          },
+          "groupWait": {
+            "description": "How long to initially wait to send a notification for a group of alerts. Allows to wait for an inhibiting alert to arrive or collect more initial alerts for the same group. (Usually ~0s to few minutes.)\n\n**Additional Validators:**\n* Must be a valid time format",
+            "maxLength": 8,
+            "minLength": 2,
+            "type": "string"
+          },
+          "matchers": {
+            "description": "A list of matchers that an alert has to fulfill to match the node. A matcher is a string with a syntax inspired by PromQL and OpenMetrics. The syntax of a matcher consists of three tokens:\n\n* A valid Prometheus label name.\n* One of `=`, `!=`, `=~`, or `!~`. `=` means equals, `!=` means that the strings are not equal, `=~` is used for equality of regex expressions and `!~` is used for un-equality of regex expressions. They have the same meaning as known from PromQL selectors.\n* A UTF-8 string, which may be enclosed in double quotes. Before or after each token, there may be any amount of whitespace.",
+            "items": {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 5,
+            "type": "array"
+          },
+          "receiver": {
+            "description": "Receiver that should receive alerts of this route.\n\n**Additional Validators:**\n* Must be a name of a receiver in the `receivers` list",
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "repeatInterval": {
+            "description": "How long to wait before sending a notification again if it has already been sent successfully for an alert. (Usually ~3h or more).\n\n**Additional Validators:**\n* Must be a valid time format",
+            "maxLength": 8,
+            "minLength": 2,
+            "type": "string"
+          },
+          "routes": {
+            "description": "Zero or more child routes.",
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "receiver"
+        ],
+        "type": "object"
+      },
+      "NestedRouteResponse": {
+        "properties": {
+          "continue": {
+            "description": "Whether an alert should continue matching subsequent sibling nodes.",
+            "type": "boolean"
+          },
+          "groupBy": {
+            "description": "The labels by which incoming alerts are grouped together. For example, multiple alerts coming in for `cluster=A` and `alertname=LatencyHigh` would be batched into a single group. To aggregate by all possible labels use the special value `...` as the sole label name, for example: `\"group_by\": [\"...\"]`. This effectively disables aggregation entirely, passing through all alerts as-is. This is unlikely to be what you want, unless you have a very low alert volume or your upstream notification system performs its own grouping.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "groupInterval": {
+            "description": "How long to wait before sending a notification about new alerts that are added to a group of alerts for which an initial notification has already been sent. (Usually ~5m or more.)\n\n**Additional Validators:**\n* Must be a valid time format",
+            "type": "string"
+          },
+          "groupWait": {
+            "description": "How long to initially wait to send a notification for a group of alerts. Allows to wait for an inhibiting alert to arrive or collect more initial alerts for the same group. (Usually ~0s to few minutes.)\n\n**Additional Validators:**\n* Must be a valid time format",
+            "type": "string"
+          },
+          "matchers": {
+            "description": "A list of matchers that an alert has to fulfill to match the node. A matcher is a string with a syntax inspired by PromQL and OpenMetrics. The syntax of a matcher consists of three tokens:\n\n* A valid Prometheus label name.\n* One of `=`, `!=`, `=~`, or `!~`. `=` means equals, `!=` means that the strings are not equal, `=~` is used for equality of regex expressions and `!~` is used for un-equality of regex expressions. They have the same meaning as known from PromQL selectors.\n* A UTF-8 string, which may be enclosed in double quotes. Before or after each token, there may be any amount of whitespace.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "receiver": {
+            "description": "Receiver that should receive alerts of this route.\n\n**Additional Validators:**\n* Must be a name of a receiver in the `receivers` list",
+            "type": "string"
+          },
+          "repeatInterval": {
+            "description": "How long to wait before sending a notification again if it has already been sent successfully for an alert. (Usually ~3h or more).\n\n**Additional Validators:**\n* Must be a valid time format",
+            "type": "string"
+          },
+          "routes": {
+            "description": "Zero or more child routes.",
+            "items": {
+              "additionalProperties": {},
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "receiver"
+        ],
+        "type": "object"
+      },
       "NetworkCheckResponse": {
         "properties": {
           "address": {
@@ -2488,7 +2495,7 @@
           null
         ]
       },
-      "OAuth2": {
+      "OAuthTwo": {
         "properties": {
           "clientId": {
             "description": "OAuth2 client ID.",
@@ -2526,7 +2533,7 @@
         ],
         "type": "object"
       },
-      "OAuth2Request": {
+      "OAuthTwoRequest": {
         "properties": {
           "clientId": {
             "description": "OAuth2 client ID.",
@@ -2610,7 +2617,7 @@
         },
         "type": "object"
       },
-      "OpsGenieDataWithoutCredentialsConfig": {
+      "OpsGenieConfigResponse": {
         "properties": {
           "apiUrl": {
             "description": "The host to send OpsGenie API requests to.",
@@ -2671,7 +2678,7 @@
           "receivers": {
             "description": "A list of notification receivers.",
             "items": {
-              "$ref": "#/components/schemas/ReceiversRequest"
+              "$ref": "#/components/schemas/ReceiverRequest"
             },
             "type": "array"
           },
@@ -2708,7 +2715,7 @@
           "webHookConfigs": {
             "description": "A list of webhook configurations to send notifications to HTTP endpoints. Supports standard webhooks as well as special integrations like Microsoft Teams and Google Chat.",
             "items": {
-              "$ref": "#/components/schemas/WebHookRequest"
+              "$ref": "#/components/schemas/WebhookConfigRequest"
             },
             "nullable": true,
             "type": "array"
@@ -2787,7 +2794,7 @@
           "rules": {
             "description": "Rules for the logs alerts.",
             "items": {
-              "$ref": "#/components/schemas/LogsAlertRuleRecordRequest"
+              "$ref": "#/components/schemas/LogsAlertRecordRuleRequest"
             },
             "type": "array"
           }
@@ -2819,7 +2826,7 @@
           "rules": {
             "description": "Rules for the metrics alerts.",
             "items": {
-              "$ref": "#/components/schemas/AlertRuleRecordRequest"
+              "$ref": "#/components/schemas/MetricsAlertRecordRuleRequest"
             },
             "type": "array"
           }
@@ -2909,7 +2916,7 @@
           "oauth2": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/OAuth2Request"
+                "$ref": "#/components/schemas/OAuthTwoRequest"
               }
             ],
             "description": "OAuth2 authentication configuration.",
@@ -2973,7 +2980,7 @@
           "staticConfigs": {
             "description": "List of static target configurations including URLs and labels.",
             "items": {
-              "$ref": "#/components/schemas/StaticConfigsRequest"
+              "$ref": "#/components/schemas/StaticConfigRequest"
             },
             "type": "array"
           },
@@ -3155,41 +3162,6 @@
         ],
         "type": "string"
       },
-      "ProjectInstance": {
-        "properties": {
-          "instanceId": {
-            "description": "Unique UUID of the instance.",
-            "format": "uuid",
-            "readOnly": true,
-            "type": "string"
-          },
-          "name": {
-            "description": "Human-readable name of the instance.",
-            "type": "string"
-          },
-          "planName": {
-            "description": "Name of the plan.",
-            "readOnly": true,
-            "type": "string"
-          },
-          "status": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/StatusEnum"
-              }
-            ],
-            "description": "Current provisioning status of the instance.",
-            "readOnly": true
-          }
-        },
-        "required": [
-          "instanceId",
-          "name",
-          "planName",
-          "status"
-        ],
-        "type": "object"
-      },
       "RabbitMQCheckResponse": {
         "properties": {
           "id": {
@@ -3212,7 +3184,7 @@
         ],
         "type": "object"
       },
-      "ReceiversRequest": {
+      "ReceiverRequest": {
         "properties": {
           "emailConfigs": {
             "description": "Email configurations.",
@@ -3237,7 +3209,7 @@
           "webHookConfigs": {
             "description": "A list of webhook configurations to send notifications to HTTP endpoints. Supports standard webhooks as well as special integrations like Microsoft Teams and Google Chat.",
             "items": {
-              "$ref": "#/components/schemas/WebHookRequest"
+              "$ref": "#/components/schemas/WebhookConfigRequest"
             },
             "type": "array"
           }
@@ -3247,18 +3219,36 @@
         ],
         "type": "object"
       },
-      "ReceiversResponse": {
+      "ReceiverResponse": {
         "properties": {
-          "receivers": {
-            "description": "A list of notification receivers.",
+          "emailConfigs": {
+            "description": "Email configurations.",
             "items": {
-              "$ref": "#/components/schemas/AlertConfigReceiverResponse"
+              "$ref": "#/components/schemas/EmailConfigResponse"
+            },
+            "type": "array"
+          },
+          "name": {
+            "description": "The name of the receiver.\n\n**Additional Validators:**\n* Must be unique\n* Allowed characters: a-zA-Z0-9-",
+            "type": "string"
+          },
+          "opsgenieConfigs": {
+            "description": "Configuration for ops genie.",
+            "items": {
+              "$ref": "#/components/schemas/OpsGenieConfigResponse"
+            },
+            "type": "array"
+          },
+          "webHookConfigs": {
+            "description": "A list of webhook configurations to send notifications to HTTP endpoints. Supports standard webhooks as well as special integrations like Microsoft Teams and Google Chat.",
+            "items": {
+              "$ref": "#/components/schemas/WebhookConfigResponse"
             },
             "type": "array"
           }
         },
         "required": [
-          "receivers"
+          "name"
         ],
         "type": "object"
       },
@@ -3330,166 +3320,6 @@
         ],
         "type": "string"
       },
-      "Route2Request": {
-        "properties": {
-          "continue": {
-            "default": false,
-            "description": "Whether an alert should continue matching subsequent sibling nodes.",
-            "type": "boolean"
-          },
-          "groupBy": {
-            "description": "The labels by which incoming alerts are grouped together. For example, multiple alerts coming in for `cluster=A` and `alertname=LatencyHigh` would be batched into a single group. To aggregate by all possible labels use the special value `...` as the sole label name, for example: `\"group_by\": [\"...\"]`. This effectively disables aggregation entirely, passing through all alerts as-is. This is unlikely to be what you want, unless you have a very low alert volume or your upstream notification system performs its own grouping.",
-            "items": {
-              "maxLength": 200,
-              "minLength": 1,
-              "type": "string"
-            },
-            "maxItems": 5,
-            "type": "array"
-          },
-          "groupInterval": {
-            "description": "How long to wait before sending a notification about new alerts that are added to a group of alerts for which an initial notification has already been sent. (Usually ~5m or more.)\n\n**Additional Validators:**\n* Must be a valid time format",
-            "maxLength": 8,
-            "minLength": 2,
-            "type": "string"
-          },
-          "groupWait": {
-            "description": "How long to initially wait to send a notification for a group of alerts. Allows to wait for an inhibiting alert to arrive or collect more initial alerts for the same group. (Usually ~0s to few minutes.)\n\n**Additional Validators:**\n* Must be a valid time format",
-            "maxLength": 8,
-            "minLength": 2,
-            "type": "string"
-          },
-          "matchers": {
-            "description": "A list of matchers that an alert has to fulfill to match the node. A matcher is a string with a syntax inspired by PromQL and OpenMetrics. The syntax of a matcher consists of three tokens:\n\n* A valid Prometheus label name.\n* One of `=`, `!=`, `=~`, or `!~`. `=` means equals, `!=` means that the strings are not equal, `=~` is used for equality of regex expressions and `!~` is used for un-equality of regex expressions. They have the same meaning as known from PromQL selectors.\n* A UTF-8 string, which may be enclosed in double quotes. Before or after each token, there may be any amount of whitespace.",
-            "items": {
-              "maxLength": 200,
-              "minLength": 1,
-              "type": "string"
-            },
-            "maxItems": 5,
-            "type": "array"
-          },
-          "receiver": {
-            "description": "Receiver that should receive alerts of this route.\n\n**Additional Validators:**\n* Must be a name of a receiver in the `receivers` list",
-            "maxLength": 200,
-            "minLength": 1,
-            "type": "string"
-          },
-          "repeatInterval": {
-            "description": "How long to wait before sending a notification again if it has already been sent successfully for an alert. (Usually ~3h or more).\n\n**Additional Validators:**\n* Must be a valid time format",
-            "maxLength": 8,
-            "minLength": 2,
-            "type": "string"
-          },
-          "routes": {
-            "description": "Zero or more child routes.",
-            "items": {
-              "additionalProperties": true,
-              "type": "object"
-            },
-            "type": "array"
-          }
-        },
-        "required": [
-          "receiver"
-        ],
-        "type": "object"
-      },
-      "RouteData": {
-        "properties": {
-          "groupBy": {
-            "description": "The labels by which incoming alerts are grouped together. For example, multiple alerts coming in for `cluster=A` and `alertname=LatencyHigh` would be batched into a single group. To aggregate by all possible labels use the special value `...` as the sole label name, for example: `\"group_by\": [\"...\"]`. This effectively disables aggregation entirely, passing through all alerts as-is. This is unlikely to be what you want, unless you have a very low alert volume or your upstream notification system performs its own grouping.",
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          },
-          "groupInterval": {
-            "description": "How long to wait before sending a notification about new alerts that are added to a group of alerts for which an initial notification has already been sent. (Usually ~5m or more.)\n\n**Additional Validators:**\n* Must be a valid time format",
-            "type": "string"
-          },
-          "groupWait": {
-            "description": "How long to initially wait to send a notification for a group of alerts. Allows to wait for an inhibiting alert to arrive or collect more initial alerts for the same group. (Usually ~0s to few minutes.)\n\n**Additional Validators:**\n* Must be a valid time format",
-            "type": "string"
-          },
-          "matchers": {
-            "description": "A list of matchers that an alert has to fulfill to match the node. A matcher is a string with a syntax inspired by PromQL and OpenMetrics. The syntax of a matcher consists of three tokens:\n\n* A valid Prometheus label name.\n* One of `=`, `!=`, `=~`, or `!~`. `=` means equals, `!=` means that the strings are not equal, `=~` is used for equality of regex expressions and `!~` is used for un-equality of regex expressions. They have the same meaning as known from PromQL selectors.\n* A UTF-8 string, which may be enclosed in double quotes. Before or after each token, there may be any amount of whitespace.",
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          },
-          "receiver": {
-            "description": "Receiver that should receive alerts of this route.\n\n**Additional Validators:**\n* Must be a name of a receiver in the `receivers` list",
-            "type": "string"
-          },
-          "repeatInterval": {
-            "description": "How long to wait before sending a notification again if it has already been sent successfully for an alert. (Usually ~3h or more).\n\n**Additional Validators:**\n* Must be a valid time format",
-            "type": "string"
-          },
-          "routes": {
-            "description": "Zero or more child routes.",
-            "items": {
-              "$ref": "#/components/schemas/RouteData2"
-            },
-            "type": "array"
-          }
-        },
-        "required": [
-          "receiver"
-        ],
-        "type": "object"
-      },
-      "RouteData2": {
-        "properties": {
-          "continue": {
-            "description": "Whether an alert should continue matching subsequent sibling nodes.",
-            "type": "boolean"
-          },
-          "groupBy": {
-            "description": "The labels by which incoming alerts are grouped together. For example, multiple alerts coming in for `cluster=A` and `alertname=LatencyHigh` would be batched into a single group. To aggregate by all possible labels use the special value `...` as the sole label name, for example: `\"group_by\": [\"...\"]`. This effectively disables aggregation entirely, passing through all alerts as-is. This is unlikely to be what you want, unless you have a very low alert volume or your upstream notification system performs its own grouping.",
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          },
-          "groupInterval": {
-            "description": "How long to wait before sending a notification about new alerts that are added to a group of alerts for which an initial notification has already been sent. (Usually ~5m or more.)\n\n**Additional Validators:**\n* Must be a valid time format",
-            "type": "string"
-          },
-          "groupWait": {
-            "description": "How long to initially wait to send a notification for a group of alerts. Allows to wait for an inhibiting alert to arrive or collect more initial alerts for the same group. (Usually ~0s to few minutes.)\n\n**Additional Validators:**\n* Must be a valid time format",
-            "type": "string"
-          },
-          "matchers": {
-            "description": "A list of matchers that an alert has to fulfill to match the node. A matcher is a string with a syntax inspired by PromQL and OpenMetrics. The syntax of a matcher consists of three tokens:\n\n* A valid Prometheus label name.\n* One of `=`, `!=`, `=~`, or `!~`. `=` means equals, `!=` means that the strings are not equal, `=~` is used for equality of regex expressions and `!~` is used for un-equality of regex expressions. They have the same meaning as known from PromQL selectors.\n* A UTF-8 string, which may be enclosed in double quotes. Before or after each token, there may be any amount of whitespace.",
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          },
-          "receiver": {
-            "description": "Receiver that should receive alerts of this route.\n\n**Additional Validators:**\n* Must be a name of a receiver in the `receivers` list",
-            "type": "string"
-          },
-          "repeatInterval": {
-            "description": "How long to wait before sending a notification again if it has already been sent successfully for an alert. (Usually ~3h or more).\n\n**Additional Validators:**\n* Must be a valid time format",
-            "type": "string"
-          },
-          "routes": {
-            "description": "Zero or more child routes.",
-            "items": {
-              "additionalProperties": {},
-              "type": "object"
-            },
-            "type": "array"
-          }
-        },
-        "required": [
-          "receiver"
-        ],
-        "type": "object"
-      },
       "RouteRequest": {
         "properties": {
           "groupBy": {
@@ -3542,7 +3372,52 @@
           "routes": {
             "description": "Zero or more child routes.",
             "items": {
-              "$ref": "#/components/schemas/Route2Request"
+              "$ref": "#/components/schemas/NestedRouteRequest"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "receiver"
+        ],
+        "type": "object"
+      },
+      "RouteResponse": {
+        "properties": {
+          "groupBy": {
+            "description": "The labels by which incoming alerts are grouped together. For example, multiple alerts coming in for `cluster=A` and `alertname=LatencyHigh` would be batched into a single group. To aggregate by all possible labels use the special value `...` as the sole label name, for example: `\"group_by\": [\"...\"]`. This effectively disables aggregation entirely, passing through all alerts as-is. This is unlikely to be what you want, unless you have a very low alert volume or your upstream notification system performs its own grouping.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "groupInterval": {
+            "description": "How long to wait before sending a notification about new alerts that are added to a group of alerts for which an initial notification has already been sent. (Usually ~5m or more.)\n\n**Additional Validators:**\n* Must be a valid time format",
+            "type": "string"
+          },
+          "groupWait": {
+            "description": "How long to initially wait to send a notification for a group of alerts. Allows to wait for an inhibiting alert to arrive or collect more initial alerts for the same group. (Usually ~0s to few minutes.)\n\n**Additional Validators:**\n* Must be a valid time format",
+            "type": "string"
+          },
+          "matchers": {
+            "description": "A list of matchers that an alert has to fulfill to match the node. A matcher is a string with a syntax inspired by PromQL and OpenMetrics. The syntax of a matcher consists of three tokens:\n\n* A valid Prometheus label name.\n* One of `=`, `!=`, `=~`, or `!~`. `=` means equals, `!=` means that the strings are not equal, `=~` is used for equality of regex expressions and `!~` is used for un-equality of regex expressions. They have the same meaning as known from PromQL selectors.\n* A UTF-8 string, which may be enclosed in double quotes. Before or after each token, there may be any amount of whitespace.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "receiver": {
+            "description": "Receiver that should receive alerts of this route.\n\n**Additional Validators:**\n* Must be a name of a receiver in the `receivers` list",
+            "type": "string"
+          },
+          "repeatInterval": {
+            "description": "How long to wait before sending a notification again if it has already been sent successfully for an alert. (Usually ~3h or more).\n\n**Additional Validators:**\n* Must be a valid time format",
+            "type": "string"
+          },
+          "routes": {
+            "description": "Zero or more child routes.",
+            "items": {
+              "$ref": "#/components/schemas/NestedRouteResponse"
             },
             "type": "array"
           }
@@ -3609,7 +3484,7 @@
           "oauth2": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/OAuth2"
+                "$ref": "#/components/schemas/OAuthTwo"
               }
             ],
             "description": "OAuth2 authentication configuration."
@@ -3664,7 +3539,7 @@
           "staticConfigs": {
             "description": "List of static target configurations including URLs and labels.",
             "items": {
-              "$ref": "#/components/schemas/StaticConfigs"
+              "$ref": "#/components/schemas/StaticConfig"
             },
             "type": "array"
           },
@@ -3685,7 +3560,7 @@
         ],
         "type": "object"
       },
-      "StaticConfigs": {
+      "StaticConfig": {
         "properties": {
           "labels": {
             "additionalProperties": {
@@ -3710,7 +3585,7 @@
         ],
         "type": "object"
       },
-      "StaticConfigsRequest": {
+      "StaticConfigRequest": {
         "properties": {
           "labels": {
             "additionalProperties": {
@@ -3811,7 +3686,7 @@
         ],
         "type": "object"
       },
-      "TracesData": {
+      "TracesEndpoint": {
         "properties": {
           "datasourceUrl": {
             "description": "URL to integrate traces as datasource to e.g. Grafana.",
@@ -3868,14 +3743,18 @@
         },
         "type": "object"
       },
-      "WebHookData": {
+      "WebhookConfigRequest": {
         "properties": {
           "sendResolved": {
+            "default": true,
             "description": "Whether to notify about resolved alerts.",
             "type": "boolean"
           },
           "url": {
             "description": "The webhook url to send HTTP POST requests to.",
+            "format": "uri",
+            "maxLength": 500,
+            "minLength": 1,
             "type": "string"
           },
           "webhookType": {
@@ -3892,18 +3771,14 @@
         ],
         "type": "object"
       },
-      "WebHookRequest": {
+      "WebhookConfigResponse": {
         "properties": {
           "sendResolved": {
-            "default": true,
             "description": "Whether to notify about resolved alerts.",
             "type": "boolean"
           },
           "url": {
             "description": "The webhook url to send HTTP POST requests to.",
-            "format": "uri",
-            "maxLength": 500,
-            "minLength": 1,
             "type": "string"
           },
           "webhookType": {
@@ -3933,7 +3808,7 @@
   "info": {
     "description": "This API provides endpoints for managing STACKIT Observability instances.",
     "title": "STACKIT Observability API",
-    "version": "2alpha.9.7"
+    "version": "2alpha.9.8"
   },
   "openapi": "3.0.3",
   "paths": {
@@ -4764,7 +4639,7 @@
                   }
                 },
                 "schema": {
-                  "$ref": "#/components/schemas/AclResponse"
+                  "$ref": "#/components/schemas/ACLResponse"
                 }
               }
             },
@@ -4913,7 +4788,7 @@
                   }
                 },
                 "schema": {
-                  "$ref": "#/components/schemas/AclResponse"
+                  "$ref": "#/components/schemas/ACLResponse"
                 }
               }
             },
@@ -5658,7 +5533,7 @@
                   }
                 },
                 "schema": {
-                  "$ref": "#/components/schemas/ReceiversResponse"
+                  "$ref": "#/components/schemas/ListReceiversResponse"
                 }
               }
             },
@@ -5855,7 +5730,7 @@
                   }
                 },
                 "schema": {
-                  "$ref": "#/components/schemas/AlertConfigReceiverResponse"
+                  "$ref": "#/components/schemas/ReceiverResponse"
                 }
               }
             },
@@ -6180,7 +6055,7 @@
                   }
                 },
                 "schema": {
-                  "$ref": "#/components/schemas/AlertConfigReceiverResponse"
+                  "$ref": "#/components/schemas/ReceiverResponse"
                 }
               }
             },
@@ -6326,7 +6201,6 @@
                         "to": "team-X-alerts@example.org"
                       }
                     ],
-                    "name": "team-X-mails",
                     "opsgenieConfigs": [
                       {
                         "apiKey": "12345678",
@@ -6385,7 +6259,7 @@
                   }
                 },
                 "schema": {
-                  "$ref": "#/components/schemas/AlertConfigReceiverResponse"
+                  "$ref": "#/components/schemas/ReceiverResponse"
                 }
               }
             },
@@ -6535,7 +6409,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ListBackupResponse"
+                  "$ref": "#/components/schemas/ListBackupsResponse"
                 }
               }
             },
@@ -8297,7 +8171,7 @@
                   }
                 },
                 "schema": {
-                  "$ref": "#/components/schemas/ElasticsearchChecksResponse"
+                  "$ref": "#/components/schemas/ListElasticsearchChecksResponse"
                 }
               }
             },
@@ -9192,7 +9066,7 @@
                   }
                 },
                 "schema": {
-                  "$ref": "#/components/schemas/HttpChecksResponse"
+                  "$ref": "#/components/schemas/ListHttpChecksResponse"
                 }
               }
             },
@@ -10925,7 +10799,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AlertGroup"
+                  "$ref": "#/components/schemas/MetricsAlertGroup"
                 }
               }
             },
@@ -11222,7 +11096,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AlertGroup"
+                  "$ref": "#/components/schemas/MetricsAlertGroup"
                 }
               }
             },
@@ -11370,7 +11244,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AlertGroup"
+                  "$ref": "#/components/schemas/MetricsAlertGroup"
                 }
               }
             },
@@ -15938,8 +15812,8 @@
     },
     "/v2alpha/projects/{projectId}/regions/{regionId}/instances/{instanceId}/scrape-configs": {
       "get": {
-        "description": "Get scrape configs.",
-        "operationId": "GetScrapeConfigs",
+        "description": "List scrape configs.",
+        "operationId": "ListScrapeConfigs",
         "parameters": [
           {
             "description": "The Observability instance UUID.",
@@ -16205,7 +16079,7 @@
                   }
                 },
                 "schema": {
-                  "$ref": "#/components/schemas/CreateScrapeConfig"
+                  "$ref": "#/components/schemas/ScrapeConfigResponse"
                 }
               }
             },

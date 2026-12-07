@@ -569,6 +569,57 @@
         ],
         "type": "object"
       },
+      "CreateWafCustomRulePayload": {
+        "properties": {
+          "conditions": {
+            "description": "Matching conditions for this rule (at least 1 and at most 10).\nAll conditions must match for the rule to trigger (logical AND).\n",
+            "items": {
+              "$ref": "#/components/schemas/WafCustomRuleCondition"
+            },
+            "maxItems": 10,
+            "minItems": 1,
+            "type": "array"
+          },
+          "description": {
+            "description": "Human-readable description of the custom WAF rule. Must contain only ASCII letters (`a-zA-Z`), digits (`0-9`), and spaces.",
+            "maxLength": 1024,
+            "pattern": "^[a-zA-Z0-9 ]*$",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name of the custom WAF rule. Must contain only ASCII letters (`a-zA-Z`) and digits (`0-9`).",
+            "maxLength": 255,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9]+$",
+            "type": "string"
+          },
+          "transformations": {
+            "description": "Ordered transformations to apply before matching conditions:\n- `LOWERCASE`: Converts characters to lowercase.\n- `URL_DECODE`: Decodes URL-encoded sequences.\n- `REMOVE_WHITESPACE`: Removes **all** whitespace characters from the value.\n- `COMPRESS_WHITESPACE`: Collapses consecutive whitespace characters into a single space.\n- `HTML_ENTITY_DECODE`: Decodes HTML entities.\n",
+            "items": {
+              "$ref": "#/components/schemas/WafCustomRuleTransformation"
+            },
+            "maxItems": 5,
+            "type": "array",
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "name",
+          "conditions"
+        ],
+        "type": "object"
+      },
+      "CreateWafCustomRuleResponse": {
+        "properties": {
+          "customRule": {
+            "$ref": "#/components/schemas/WafCustomRule"
+          }
+        },
+        "required": [
+          "customRule"
+        ],
+        "type": "object"
+      },
       "CustomDomain": {
         "description": "Definition of a custom domain",
         "properties": {
@@ -610,6 +661,9 @@
             "$ref": "#/components/schemas/Distribution"
           }
         },
+        "type": "object"
+      },
+      "DeleteWafCustomRuleResponse": {
         "type": "object"
       },
       "Distribution": {
@@ -1244,6 +1298,17 @@
           "records"
         ]
       },
+      "GetWafCustomRuleResponse": {
+        "properties": {
+          "customRule": {
+            "$ref": "#/components/schemas/WafCustomRule"
+          }
+        },
+        "required": [
+          "customRule"
+        ],
+        "type": "object"
+      },
       "HttpBackend": {
         "properties": {
           "geofencing": {
@@ -1394,6 +1459,20 @@
         },
         "required": [
           "collections"
+        ],
+        "type": "object"
+      },
+      "ListWafCustomRulesResponse": {
+        "properties": {
+          "customRules": {
+            "items": {
+              "$ref": "#/components/schemas/WafCustomRule"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "customRules"
         ],
         "type": "object"
       },
@@ -1712,6 +1791,62 @@
         ],
         "type": "object"
       },
+      "PatchWafCustomRulePayload": {
+        "description": "Partial update payload adhering to RFC 7396 JSON Merge Patch and AIP-180.\nOmitted fields are left unchanged. Explicit `null` for `description` or `transformations` clears them.\nExplicit `null` for `name` or `conditions` is rejected with `422`.\nArray fields (`conditions`, `transformations`) are replaced atomically.\n",
+        "properties": {
+          "conditions": {
+            "description": "Replacement list of conditions (1 to 10 items).\nAll conditions must match for the rule to trigger (logical AND).\n",
+            "items": {
+              "$ref": "#/components/schemas/WafCustomRuleCondition"
+            },
+            "maxItems": 10,
+            "minItems": 1,
+            "type": "array",
+            "x-go-type": "nullable.Nullable[[]WafCustomRuleCondition]",
+            "x-go-type-skip-optional-pointer": true
+          },
+          "description": {
+            "description": "Updated description (ASCII letters `a-zA-Z`, digits `0-9`, and spaces only), or null to unset per AIP-180",
+            "maxLength": 1024,
+            "nullable": true,
+            "pattern": "^[a-zA-Z0-9 ]*$",
+            "type": "string",
+            "x-go-type": "string"
+          },
+          "name": {
+            "description": "Updated name of the custom rule. Must contain only ASCII letters (`a-zA-Z`) and digits (`0-9`).",
+            "maxLength": 255,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9]+$",
+            "type": "string",
+            "x-go-type": "nullable.Nullable[string]",
+            "x-go-type-skip-optional-pointer": true
+          },
+          "transformations": {
+            "description": "Replacement list of transformations, or null / `[]` to clear:\n- `LOWERCASE`: Converts characters to lowercase.\n- `URL_DECODE`: Decodes URL-encoded sequences.\n- `REMOVE_WHITESPACE`: Removes **all** whitespace characters from the value.\n- `COMPRESS_WHITESPACE`: Collapses consecutive whitespace characters into a single space.\n- `HTML_ENTITY_DECODE`: Decodes HTML entities.\n",
+            "items": {
+              "$ref": "#/components/schemas/WafCustomRuleTransformation"
+            },
+            "maxItems": 5,
+            "nullable": true,
+            "type": "array",
+            "uniqueItems": true,
+            "x-go-type": "[]WafCustomRuleTransformation"
+          }
+        },
+        "type": "object"
+      },
+      "PatchWafCustomRuleResponse": {
+        "properties": {
+          "customRule": {
+            "$ref": "#/components/schemas/WafCustomRule"
+          }
+        },
+        "required": [
+          "customRule"
+        ],
+        "type": "object"
+      },
       "PurgeCachePayload": {
         "properties": {
           "path": {
@@ -1917,7 +2052,8 @@
               "CUSTOM_DOMAIN_ALREADY_IN_USE",
               "PUBLIC_BETA_QUOTA_REACHED",
               "LOG_SINK_INSTANCE_UNAVAILABLE",
-              "EXTERNAL_QUOTA_REACHED"
+              "EXTERNAL_QUOTA_REACHED",
+              "WAF_CUSTOM_RULES_OUT_OF_QUOTA"
             ],
             "minLength": 1,
             "type": "string"
@@ -2010,7 +2146,7 @@
         "type": "object"
       },
       "WafConfig": {
-        "description": "Configuration of the WAF of a distribution\n\nA WAF Config always contains a WAF Mode and Type. If a WAF was never enabled, most of the properties are not present.\nTo **enable** the WAF for your Distribution, you must set the `mode` to `ENABLED` or `LOG_ONLY`.\n\nThis causes the other properties to be populated.\n\n## Rules\nThere are 9 properties used to control which Rules are enabled, disabled or set to Log-Only. These properties can be grouped in 3 groups of 3. Each of these groups varies in specificity:\nRules are more specific than Rule Groups, which in turn are more specific than Collections. More specific definitions override more generic definitions.\n\n### Collections\n- `enabledRuleCollectionIds`\n- `disabledRuleCollectionIds`\n- `logOnlyRuleCollectionIds`\nThese are the least specific selectors. As of 2025, only two collections exist:\n  - `@builtin/crs/response`, containing all Rules regarding Responses\n  - `@builtin/crs/request`, containing all Rules regarding Requests\n  More collections may be added in the future\n### Rule Groups\n- `enabledRuleGroupIds`\n- `disabledRuleGroupIds`\n- `logOnlyRuleGroupIds`\nThese are more specific than Collections and will override their selector. You can find all available Rule Groups by calling the\n`ListWafCollections` Operation.\n### Rules\n- `enabledRuleIds`\n- `disabledRuleIds`\n- `logOnlyRuleGds`\nBeing the most specific selectors, these will override both Collection and Rule Group selectors. You can find all available Rule Groups by calling the\n`ListWafCollections` Operation.\n\n### TIP: Review resolved config\nIf you call `GetDistribution` with `?withWafStatus=true`, you get back a resolved WAF Rules Config which contains a `waf` property which you can inspect to see why a Rule is either enabled, disabled or logOnly.\n",
+        "description": "Configuration of the WAF of a distribution\n\nA WAF Config always contains a WAF Mode and Type. If a WAF was never enabled, most of the properties are not present.\nTo **enable** the WAF for your Distribution, you must set the `mode` to `ENABLED` or `LOG_ONLY`.\n\nThis causes the other properties to be populated.\n\n## Rules\nThere are 9 properties used to control which Rules are enabled, disabled or set to Log-Only. These properties can be grouped in 3 groups of 3. Each of these groups varies in specificity:\nRules are more specific than Rule Groups, which in turn are more specific than Collections. More specific definitions override more generic definitions.\n\n### Collections\n- `enabledRuleCollectionIds`\n- `disabledRuleCollectionIds`\n- `logOnlyRuleCollectionIds`\nThese are the least specific selectors. Built-in collections include:\n  - `@builtin/crs/response`, containing all Rules regarding Responses\n  - `@builtin/crs/request`, containing all Rules regarding Requests\n  More collections may be added in the future.\nNote: `ListWafCollections` also returns a dynamic `@custom` collection for read-only discovery of your project's custom rules. Do **not** pass `\"@custom\"` to `*RuleCollectionIds` — reference individual custom rule UUIDs in `enabledRuleIds`, `logOnlyRuleIds`, or `disabledRuleIds` instead.\n### Rule Groups\n- `enabledRuleGroupIds`\n- `disabledRuleGroupIds`\n- `logOnlyRuleGroupIds`\nThese are more specific than Collections and will override their selector. You can find all available Rule Groups by calling the\n`ListWafCollections` Operation.\n### Rules\n- `enabledRuleIds`\n- `disabledRuleIds`\n- `logOnlyRuleIds`\nBeing the most specific selectors, these will override both Collection and Rule Group selectors. You can find all available Rule Groups by calling the\n`ListWafCollections` Operation.\nFor built-in rules, `disabledRuleIds` excludes rules inherited from parent Collections or Groups. For custom rules, placing a rule in `disabledRuleIds` deactivates it on this distribution without deleting it from your project library.\n\n### TIP: Review resolved config\nIf you call `GetDistribution` with `?withWafStatus=true`, you get back a resolved WAF Rules Config which contains a `waf` property which you can inspect to see why a Rule is either enabled, disabled or logOnly.\n",
         "properties": {
           "allowedHttpMethods": {
             "description": "This whitelist restricts which HTTP methods the distribution accepts. Requests using\nnon-whitelisted methods are blocked by the WAF before reaching the origin.\n\nCommon methods: `GET`, `POST`, `PUT`, `DELETE`, `PATCH`, `HEAD`, `OPTIONS`, `CONNECT`, `TRACE`\n\nValidation ensures:\n1. At least one method is allowed\n2. No duplicate methods (e.g., `GET` appearing twice)\n3. Each method is valid per HTTP standards\n",
@@ -2051,7 +2187,7 @@
             "type": "array"
           },
           "disabledRuleIds": {
-            "description": "Ids of WAF Rules that are **explicitly** disabled for this distribution.\n",
+            "description": "Ids of WAF Rules that are **explicitly** disabled for this distribution.\n- **Built-in Rules (OWASP CRS):** Overrides parent Rule Group and Collection selectors to exclude false positives.\n- **Custom Rules (UUIDs):** Deactivates the custom rule on this distribution (unbinding it from the distribution, removing it from the CDN edge, and freeing up distribution custom rule quota).\n",
             "items": {
               "type": "string"
             },
@@ -2072,7 +2208,7 @@
             "type": "array"
           },
           "enabledRuleIds": {
-            "description": "Ids of the WAF rules that are **explicitly** enabled for this distribution.\nIf this rule is in a disabled / log Only RuleGroup or Collection,\nit will be enabled regardless as `enabledRuleIds` overrides those in specificity.\n\nDo note that rules can also be enabled because a Rulegroup or Collection is enabled.\n**DO NOT** use this property to find all active rules. Instead, pass `?withWafStatus=true` as a query parameter\nto `GetDistribution` or `ListDistributions`. This will expose the `waf` Property on distribution Level.\n\nFrom there you can `$.waf.enabledRules.map(e =\u003e e.id)` to get a list of all enabled rules.\n",
+            "description": "Ids of the WAF rules that are **explicitly** enabled for this distribution.\n- **Built-in Rules (OWASP CRS):** Overrides parent Rule Group and Collection selectors.\n- **Custom Rules (UUIDs):** Enables the custom rule to **block** matching requests (`PREMIUM` tier only; at most 10 active custom rules across `enabledRuleIds` and `logOnlyRuleIds` combined per distribution).\n\nDo note that rules can also be enabled because a Rulegroup or Collection is enabled.\n**DO NOT** use this property to find all active rules. Instead, pass `?withWafStatus=true` as a query parameter\nto `GetDistribution` or `ListDistributions`. This will expose the `waf` Property on distribution Level.\n\nFrom there you can `$.waf.enabledRules.map(e =\u003e e.id)` to get a list of all enabled rules.\n",
             "items": {
               "type": "string"
             },
@@ -2093,7 +2229,7 @@
             "type": "array"
           },
           "logOnlyRuleIds": {
-            "description": "Ids of WAF Rules that are **explicitly** marked as Log Only for this distribution.\n",
+            "description": "Ids of WAF Rules that are **explicitly** marked as Log Only for this distribution.\n- **Built-in Rules (OWASP CRS):** Logs matching requests without blocking.\n- **Custom Rules (UUIDs):** Evaluates the custom rule in **log-only** mode (`PREMIUM` tier only; counts toward the 10-active-custom-rule limit per distribution).\n",
             "items": {
               "type": "string"
             },
@@ -2117,7 +2253,7 @@
         "type": "object"
       },
       "WafConfigPatch": {
-        "description": "Modify the WAF Configuration\n\n## WAF Rules\nYou can modify the set of enabled, disabled and log-only Rules by modifying these 9 properties:\n- enabledRuleIds\n- disabledRuleIds\n- logOnlyRuleIds\n- enabledRuleGroupIds\n- disabledRuleGroupIds\n- logOnlyRuleGroupIds\n- enabledRuleCollectionIds\n- disabledRuleCollectionIds\n- logOnlyRuleCollectionIds\n\nPlease inquire the `WafConfig` Description on how the effective configuration is determined.\n\nFor patching, if an ID is already used in one of the properties, it will be removed (and effectively moved) to the new property.\nIf patching multiple properties with the same ID (e.g. writing `@builtin/crs/response` to `logOnlyRuleCollectionIds` and `enabledRuleCollectionIds`), the request will be rejected with a 400.\n",
+        "description": "Modify the WAF Configuration\n\n## WAF Rules\nYou can modify the set of enabled, disabled and log-only Rules by modifying these 9 properties:\n- enabledRuleIds\n- disabledRuleIds\n- logOnlyRuleIds\n- enabledRuleGroupIds\n- disabledRuleGroupIds\n- logOnlyRuleGroupIds\n- enabledRuleCollectionIds\n- disabledRuleCollectionIds\n- logOnlyRuleCollectionIds\n\nPlease inquire the `WafConfig` Description on how the effective configuration is determined.\n\nFor patching, if an ID is already used in one of the properties, it will be removed (and effectively moved) to the new property.\nIf patching multiple properties with the same ID (e.g. writing `@builtin/crs/response` to `logOnlyRuleCollectionIds` and `enabledRuleCollectionIds`), the request will be rejected with a 400.\n\n**Custom WAF Rules:** Custom rules can be moved between `enabledRuleIds`, `logOnlyRuleIds`, and `disabledRuleIds`. Moving a custom rule to `disabledRuleIds` deactivates it on the distribution.\n",
         "properties": {
           "allowedHttpMethods": {
             "items": {
@@ -2155,7 +2291,7 @@
             "type": "array"
           },
           "disabledRuleIds": {
-            "description": "Ids of WAF Rules that are **explicitly** disabled for this distribution.\n",
+            "description": "Ids of WAF Rules that are **explicitly** disabled for this distribution.\n- **Built-in Rules (OWASP CRS):** Overrides parent Rule Group and Collection selectors to exclude false positives.\n- **Custom Rules (UUIDs):** Deactivates the custom rule on this distribution (unbinding it from the distribution, removing it from the CDN edge, and freeing up distribution custom rule quota).\n",
             "items": {
               "type": "string"
             },
@@ -2176,7 +2312,7 @@
             "type": "array"
           },
           "enabledRuleIds": {
-            "description": "Ids of WAF Rules that are **explicitly** enabled for this distribution.\n",
+            "description": "Ids of WAF Rules that are **explicitly** enabled for this distribution.\nCustom rule UUIDs placed here **block** matching requests (`PREMIUM` tier only; max 10 active custom rules across `enabledRuleIds` and `logOnlyRuleIds`).\n",
             "items": {
               "type": "string"
             },
@@ -2197,7 +2333,7 @@
             "type": "array"
           },
           "logOnlyRuleIds": {
-            "description": "Ids of WAF Rules that are **explicitly** marked as Log Only for this distribution.\n",
+            "description": "Ids of WAF Rules that are **explicitly** marked as Log Only for this distribution.\nCustom rule UUIDs placed here **log** matching requests without blocking (`PREMIUM` tier only; counts toward the 10-active-custom-rule limit).\n",
             "items": {
               "type": "string"
             },
@@ -2211,6 +2347,168 @@
           },
           "type": {
             "$ref": "#/components/schemas/WafType"
+          }
+        },
+        "type": "object"
+      },
+      "WafCustomRule": {
+        "properties": {
+          "conditions": {
+            "description": "Conditions evaluated with logical AND",
+            "items": {
+              "$ref": "#/components/schemas/WafCustomRuleCondition"
+            },
+            "maxItems": 10,
+            "minItems": 1,
+            "type": "array"
+          },
+          "createdAt": {
+            "description": "Creation timestamp",
+            "format": "date-time",
+            "type": "string"
+          },
+          "description": {
+            "description": "Rule description",
+            "maxLength": 1024,
+            "type": "string"
+          },
+          "id": {
+            "description": "Server-generated unique identifier of the rule",
+            "format": "uuid",
+            "type": "string"
+          },
+          "name": {
+            "description": "Rule name",
+            "maxLength": 255,
+            "minLength": 1,
+            "type": "string"
+          },
+          "projectId": {
+            "description": "STACKIT Project identifier owning this custom rule",
+            "type": "string"
+          },
+          "transformations": {
+            "description": "Ordered transformations applied before matching conditions:\n- `LOWERCASE`: Converts characters to lowercase.\n- `URL_DECODE`: Decodes URL-encoded sequences.\n- `REMOVE_WHITESPACE`: Removes **all** whitespace characters from the value.\n- `COMPRESS_WHITESPACE`: Collapses consecutive whitespace characters into a single space.\n- `HTML_ENTITY_DECODE`: Decodes HTML entities.\n",
+            "items": {
+              "$ref": "#/components/schemas/WafCustomRuleTransformation"
+            },
+            "maxItems": 5,
+            "type": "array",
+            "uniqueItems": true
+          },
+          "updatedAt": {
+            "description": "Last update timestamp",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "projectId",
+          "name",
+          "conditions",
+          "transformations",
+          "createdAt",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "WafCustomRuleCondition": {
+        "properties": {
+          "operator": {
+            "$ref": "#/components/schemas/WafCustomRuleOperator"
+          },
+          "value": {
+            "description": "Expected value to match against.\nWhen `operator` is `MATCH_IP`, must be a valid single IPv4 or IPv6 address (CIDR ranges are not supported).\nWhen `operator` is `REGEX`, must be a valid regular expression.\n",
+            "maxLength": 1024,
+            "minLength": 1,
+            "type": "string"
+          },
+          "variable": {
+            "$ref": "#/components/schemas/WafCustomRuleVariable"
+          }
+        },
+        "required": [
+          "variable",
+          "operator",
+          "value"
+        ],
+        "type": "object"
+      },
+      "WafCustomRuleOperator": {
+        "enum": [
+          "BEGINS_WITH",
+          "CONTAINS",
+          "EQUALS",
+          "REGEX",
+          "MATCH_IP"
+        ],
+        "type": "string"
+      },
+      "WafCustomRulePredefinedHeader": {
+        "enum": [
+          "USER_AGENT",
+          "REFERER",
+          "ORIGIN",
+          "COOKIE",
+          "HOST",
+          "CONTENT_TYPE",
+          "AUTHORIZATION",
+          "X_REQUESTED_WITH",
+          "X_FORWARDED_FOR"
+        ],
+        "type": "string"
+      },
+      "WafCustomRuleRequestHeader": {
+        "description": "Request header selector. Exactly one of `predefined` or `custom` must be set.",
+        "maxProperties": 1,
+        "minProperties": 1,
+        "properties": {
+          "custom": {
+            "description": "Custom HTTP header name (RFC 9110 token)",
+            "maxLength": 255,
+            "minLength": 1,
+            "pattern": "^[!#$%\u0026'*+.^_`|~0-9A-Za-z-]+$",
+            "type": "string"
+          },
+          "predefined": {
+            "$ref": "#/components/schemas/WafCustomRulePredefinedHeader"
+          }
+        },
+        "type": "object"
+      },
+      "WafCustomRuleSimpleVariable": {
+        "enum": [
+          "REMOTE_ADDR",
+          "REQUEST_URI",
+          "QUERY_STRING",
+          "REQUEST_METHOD",
+          "REQUEST_URI_RAW",
+          "REQUEST_BASENAME"
+        ],
+        "type": "string"
+      },
+      "WafCustomRuleTransformation": {
+        "description": "Transformation applied to input values before condition evaluation:\n- `LOWERCASE`: Converts characters to lowercase.\n- `URL_DECODE`: Decodes URL-encoded sequences.\n- `REMOVE_WHITESPACE`: Removes **all** whitespace characters from the value.\n- `COMPRESS_WHITESPACE`: Collapses consecutive whitespace characters into a single space.\n- `HTML_ENTITY_DECODE`: Decodes HTML entities.\n",
+        "enum": [
+          "LOWERCASE",
+          "URL_DECODE",
+          "REMOVE_WHITESPACE",
+          "COMPRESS_WHITESPACE",
+          "HTML_ENTITY_DECODE"
+        ],
+        "type": "string"
+      },
+      "WafCustomRuleVariable": {
+        "description": "Target request variable. Exactly one of `simple` or `requestHeader` must be set.",
+        "maxProperties": 1,
+        "minProperties": 1,
+        "properties": {
+          "requestHeader": {
+            "$ref": "#/components/schemas/WafCustomRuleRequestHeader"
+          },
+          "simple": {
+            "$ref": "#/components/schemas/WafCustomRuleSimpleVariable"
           }
         },
         "type": "object"
@@ -2425,7 +2723,7 @@
         "type": "object"
       },
       "WafType": {
-        "description": "Enable or disable the Premium WAF. Do note that enabling the Premium WAF will cause additional fees.\n\nSome features are gated behind the Premium WAF, like additional, **premium-only rules** and the ability to create **custom rules** (not yet implemented)\n",
+        "description": "Enable or disable the Premium WAF. Do note that enabling the Premium WAF will cause additional fees.\n\nSome features are gated behind the Premium WAF, such as additional **premium-only rules** and attaching **custom rules** to a distribution (any project may create custom rules in its rule library).\n",
         "enum": [
           "FREE",
           "PREMIUM"
@@ -4915,7 +5213,688 @@
         "summary": "List all WAF rule collections of the project",
         "x-stackit-authorization": {
           "actions": [
-            "cdn.distribution.get"
+            "cdn.waf.list"
+          ],
+          "resource-id": "projectId",
+          "resource-id-type": "dynamic",
+          "resource-type": "project"
+        }
+      }
+    },
+    "/v1/projects/{projectId}/waf/customRules": {
+      "get": {
+        "description": "Returns all custom WAF rules defined for the project, sorted by `createdAt` ascending.\nReturns an empty list (`[]`) when no custom rules exist.\n",
+        "operationId": "ListWafCustomRules",
+        "parameters": [
+          {
+            "description": "Your STACKIT Project Id",
+            "in": "path",
+            "name": "projectId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "empty": {
+                    "description": "Project has no custom WAF rules defined.",
+                    "value": {
+                      "customRules": []
+                    }
+                  },
+                  "populated": {
+                    "description": "Project has custom WAF rules defined.",
+                    "value": {
+                      "customRules": [
+                        {
+                          "conditions": [
+                            {
+                              "operator": "CONTAINS",
+                              "value": "BadBot",
+                              "variable": {
+                                "requestHeader": {
+                                  "predefined": "USER_AGENT"
+                                }
+                              }
+                            }
+                          ],
+                          "createdAt": "2026-09-26T09:00:00Z",
+                          "description": "Blocks requests matching suspicious user agents",
+                          "id": "11111111-1111-1111-1111-111111111111",
+                          "name": "blockSuspiciousBot",
+                          "projectId": "d043e216-af6e-445f-b5a5-cd67b2593278",
+                          "transformations": [
+                            "LOWERCASE"
+                          ],
+                          "updatedAt": "2026-09-26T09:00:00Z"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ListWafCustomRulesResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "unauthorized - please make sure the \"Authorization\" header is set and uses correct credentials"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericJsonResponse"
+                }
+              }
+            },
+            "description": "unprocessable entity - please make sure the body you provided is constructed according to spec"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericJsonResponse"
+                }
+              }
+            },
+            "description": "internal error - please try again later or contact support if the issue persists"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericJsonResponse"
+                }
+              }
+            },
+            "description": "Default error response"
+          }
+        },
+        "summary": "List all custom WAF rules of the project",
+        "x-stackit-authorization": {
+          "actions": [
+            "cdn.waf.list"
+          ],
+          "resource-id": "projectId",
+          "resource-id-type": "dynamic",
+          "resource-type": "project"
+        }
+      },
+      "post": {
+        "description": "Creates a new custom WAF rule in the project's rule library.\nAny project can create custom rules; attaching a custom rule to a distribution requires the `PREMIUM` WAF tier.\n",
+        "operationId": "CreateWafCustomRule",
+        "parameters": [
+          {
+            "description": "Your STACKIT Project Id",
+            "in": "path",
+            "name": "projectId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "examples": {
+                "block_admin_ip": {
+                  "description": "Match requests to `/admin` from a specific client IP.",
+                  "value": {
+                    "conditions": [
+                      {
+                        "operator": "BEGINS_WITH",
+                        "value": "/admin",
+                        "variable": {
+                          "simple": "REQUEST_URI"
+                        }
+                      },
+                      {
+                        "operator": "MATCH_IP",
+                        "value": "192.0.2.1",
+                        "variable": {
+                          "simple": "REMOTE_ADDR"
+                        }
+                      }
+                    ],
+                    "description": "Restrict admin path access",
+                    "name": "blockAdminIp",
+                    "transformations": [
+                      "URL_DECODE",
+                      "LOWERCASE"
+                    ]
+                  }
+                }
+              },
+              "schema": {
+                "$ref": "#/components/schemas/CreateWafCustomRulePayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "created": {
+                    "value": {
+                      "customRule": {
+                        "conditions": [
+                          {
+                            "operator": "BEGINS_WITH",
+                            "value": "/admin",
+                            "variable": {
+                              "simple": "REQUEST_URI"
+                            }
+                          },
+                          {
+                            "operator": "MATCH_IP",
+                            "value": "192.0.2.1",
+                            "variable": {
+                              "simple": "REMOTE_ADDR"
+                            }
+                          }
+                        ],
+                        "createdAt": "2026-09-26T09:00:00Z",
+                        "description": "Restrict admin path access",
+                        "id": "11111111-1111-1111-1111-111111111111",
+                        "name": "blockAdminIp",
+                        "projectId": "d043e216-af6e-445f-b5a5-cd67b2593278",
+                        "transformations": [
+                          "URL_DECODE",
+                          "LOWERCASE"
+                        ],
+                        "updatedAt": "2026-09-26T09:00:00Z"
+                      }
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/CreateWafCustomRuleResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericJsonResponse"
+                }
+              }
+            },
+            "description": "bad request - quota exceeded or invalid configuration"
+          },
+          "401": {
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "unauthorized - please make sure the \"Authorization\" header is set and uses correct credentials"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericJsonResponse"
+                }
+              }
+            },
+            "description": "unprocessable entity - validation failure"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericJsonResponse"
+                }
+              }
+            },
+            "description": "internal error - please try again later or contact support if the issue persists"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericJsonResponse"
+                }
+              }
+            },
+            "description": "Default error response"
+          }
+        },
+        "summary": "Create a custom WAF rule",
+        "x-stackit-authorization": {
+          "actions": [
+            "cdn.waf.create"
+          ],
+          "resource-id": "projectId",
+          "resource-id-type": "dynamic",
+          "resource-type": "project"
+        }
+      }
+    },
+    "/v1/projects/{projectId}/waf/customRules/{ruleId}": {
+      "delete": {
+        "description": "Deletes an existing custom WAF rule if not bound to any active distributions.\nReturns `404` if the rule does not exist or was already deleted, and `409` if still referenced by an active distribution.\n",
+        "operationId": "DeleteWafCustomRule",
+        "parameters": [
+          {
+            "description": "Your STACKIT Project Id",
+            "in": "path",
+            "name": "projectId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Custom WAF rule UUID",
+            "in": "path",
+            "name": "ruleId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "deleted": {
+                    "value": {}
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteWafCustomRuleResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericJsonResponse"
+                }
+              }
+            },
+            "description": "bad request - invalid ruleId UUID format"
+          },
+          "401": {
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "unauthorized - please make sure the \"Authorization\" header is set and uses correct credentials"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericJsonResponse"
+                }
+              }
+            },
+            "description": "not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericJsonResponse"
+                }
+              }
+            },
+            "description": "conflict - rule is currently in use by active distributions"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericJsonResponse"
+                }
+              }
+            },
+            "description": "unprocessable entity"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericJsonResponse"
+                }
+              }
+            },
+            "description": "internal error - please try again later or contact support if the issue persists"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericJsonResponse"
+                }
+              }
+            },
+            "description": "Default error response"
+          }
+        },
+        "summary": "Delete a custom WAF rule",
+        "x-stackit-authorization": {
+          "actions": [
+            "cdn.waf.delete"
+          ],
+          "resource-id": "projectId",
+          "resource-id-type": "dynamic",
+          "resource-type": "project"
+        }
+      },
+      "get": {
+        "description": "Returns the custom WAF rule identified by ruleId",
+        "operationId": "GetWafCustomRule",
+        "parameters": [
+          {
+            "description": "Your STACKIT Project Id",
+            "in": "path",
+            "name": "projectId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Custom WAF rule UUID",
+            "in": "path",
+            "name": "ruleId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "custom_rule": {
+                    "value": {
+                      "customRule": {
+                        "conditions": [
+                          {
+                            "operator": "MATCH_IP",
+                            "value": "192.0.2.1",
+                            "variable": {
+                              "simple": "REMOTE_ADDR"
+                            }
+                          }
+                        ],
+                        "createdAt": "2026-09-26T09:00:00Z",
+                        "description": "Restrict admin path access",
+                        "id": "11111111-1111-1111-1111-111111111111",
+                        "name": "blockAdminIp",
+                        "projectId": "d043e216-af6e-445f-b5a5-cd67b2593278",
+                        "transformations": [],
+                        "updatedAt": "2026-09-26T09:00:00Z"
+                      }
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/GetWafCustomRuleResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericJsonResponse"
+                }
+              }
+            },
+            "description": "bad request - invalid ruleId UUID format"
+          },
+          "401": {
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "unauthorized - please make sure the \"Authorization\" header is set and uses correct credentials"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericJsonResponse"
+                }
+              }
+            },
+            "description": "not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericJsonResponse"
+                }
+              }
+            },
+            "description": "unprocessable entity - invalid ruleId format"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericJsonResponse"
+                }
+              }
+            },
+            "description": "internal error - please try again later or contact support if the issue persists"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericJsonResponse"
+                }
+              }
+            },
+            "description": "Default error response"
+          }
+        },
+        "summary": "Get a specific custom WAF rule",
+        "x-stackit-authorization": {
+          "actions": [
+            "cdn.waf.get"
+          ],
+          "resource-id": "projectId",
+          "resource-id-type": "dynamic",
+          "resource-type": "project"
+        }
+      },
+      "patch": {
+        "description": "Partially updates an existing custom WAF rule per RFC 7396 JSON Merge Patch semantics.\nUpdates to rule definitions propagate asynchronously to all distributions currently bound to this rule.\n",
+        "operationId": "PatchWafCustomRule",
+        "parameters": [
+          {
+            "description": "Your STACKIT Project Id",
+            "in": "path",
+            "name": "projectId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Custom WAF rule UUID",
+            "in": "path",
+            "name": "ruleId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "examples": {
+                "clear_transformations": {
+                  "description": "Clear all transformations using null (or empty array `[]`).",
+                  "value": {
+                    "transformations": null
+                  }
+                },
+                "update_name_and_clear_description": {
+                  "description": "Rename rule and clear description using RFC 7396 null.",
+                  "value": {
+                    "description": null,
+                    "name": "updatedRuleName"
+                  }
+                }
+              },
+              "schema": {
+                "$ref": "#/components/schemas/PatchWafCustomRulePayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "updated": {
+                    "value": {
+                      "customRule": {
+                        "conditions": [
+                          {
+                            "operator": "MATCH_IP",
+                            "value": "192.0.2.1",
+                            "variable": {
+                              "simple": "REMOTE_ADDR"
+                            }
+                          }
+                        ],
+                        "createdAt": "2026-09-26T09:00:00Z",
+                        "id": "11111111-1111-1111-1111-111111111111",
+                        "name": "updatedRuleName",
+                        "projectId": "d043e216-af6e-445f-b5a5-cd67b2593278",
+                        "transformations": [],
+                        "updatedAt": "2026-09-26T10:15:00Z"
+                      }
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/PatchWafCustomRuleResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericJsonResponse"
+                }
+              }
+            },
+            "description": "bad request"
+          },
+          "401": {
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "unauthorized - please make sure the \"Authorization\" header is set and uses correct credentials"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericJsonResponse"
+                }
+              }
+            },
+            "description": "not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericJsonResponse"
+                }
+              }
+            },
+            "description": "unprocessable entity - validation failure or invalid merged state"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericJsonResponse"
+                }
+              }
+            },
+            "description": "internal error - please try again later or contact support if the issue persists"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericJsonResponse"
+                }
+              }
+            },
+            "description": "Default error response"
+          }
+        },
+        "summary": "Partially update a custom WAF rule",
+        "x-stackit-authorization": {
+          "actions": [
+            "cdn.waf.update"
           ],
           "resource-id": "projectId",
           "resource-id-type": "dynamic",

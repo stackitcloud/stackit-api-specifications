@@ -54,16 +54,6 @@
           "$ref": "#/components/schemas/ProjectId"
         }
       },
-      "RecipientAddress": {
-        "description": "The email address of the suppressed recipient.",
-        "in": "path",
-        "name": "recipientAddress",
-        "required": true,
-        "schema": {
-          "format": "email",
-          "type": "string"
-        }
-      },
       "RegionId": {
         "description": "The STACKIT region name the resource is located in.",
         "in": "path",
@@ -136,20 +126,6 @@
       }
     },
     "schemas": {
-      "AddRecipientToSuppressionListPayload": {
-        "properties": {
-          "recipientAddress": {
-            "description": "The email address of the recipient to suppress",
-            "example": "user@example.com",
-            "format": "email",
-            "type": "string"
-          }
-        },
-        "required": [
-          "recipientAddress"
-        ],
-        "type": "object"
-      },
       "AuthorizedSender": {
         "properties": {
           "description": {
@@ -342,6 +318,16 @@
         },
         "type": "object"
       },
+      "DomainValidationState": {
+        "description": "The current validation status of the sending domain",
+        "enum": [
+          "ValidationSucceeded",
+          "ValidationFailed",
+          "ValidationPending",
+          "RecordsNotReady"
+        ],
+        "type": "string"
+      },
       "DomainValidationStatus": {
         "properties": {
           "lastValidationTime": {
@@ -350,14 +336,7 @@
             "type": "string"
           },
           "status": {
-            "description": "The current validation status of the sending domain",
-            "enum": [
-              "ValidationSucceeded",
-              "ValidationFailed",
-              "ValidationPending",
-              "RecordsNotReady"
-            ],
-            "type": "string"
+            "$ref": "#/components/schemas/DomainValidationState"
           },
           "validationReport": {
             "$ref": "#/components/schemas/DomainValidationReport"
@@ -512,17 +491,7 @@
             "type": "string"
           },
           "status": {
-            "description": "Customer-facing delivery status.",
-            "enum": [
-              "Delivered",
-              "Queued",
-              "Soft Bounce",
-              "Hard Bounce",
-              "Expired",
-              "Hard Bounce (OOB)"
-            ],
-            "example": "Delivered",
-            "type": "string"
+            "$ref": "#/components/schemas/MessageStatus"
           },
           "subject": {
             "example": "Your invoice",
@@ -555,6 +524,19 @@
           "message_size"
         ],
         "type": "object"
+      },
+      "MessageStatus": {
+        "description": "Customer-facing delivery status.",
+        "enum": [
+          "Delivered",
+          "Queued",
+          "Soft Bounce",
+          "Hard Bounce",
+          "Expired",
+          "Hard Bounce (OOB)"
+        ],
+        "example": "Delivered",
+        "type": "string"
       },
       "MetricsResponse": {
         "properties": {
@@ -687,56 +669,6 @@
           "restricted",
           "active",
           "deleting"
-        ],
-        "type": "string"
-      },
-      "Suppression": {
-        "properties": {
-          "addedAt": {
-            "description": "Timestamp when the recipient was added to the suppression list",
-            "format": "date-time",
-            "type": "string"
-          },
-          "blockedUntil": {
-            "description": "Timestamp until which the recipient is blocked (null if permanent)",
-            "format": "date-time",
-            "nullable": true,
-            "type": "string"
-          },
-          "reason": {
-            "$ref": "#/components/schemas/SuppressionReason"
-          },
-          "recipientAddress": {
-            "description": "The email address of the suppressed recipient",
-            "example": "user@example.com",
-            "format": "email",
-            "type": "string"
-          },
-          "smtpCode": {
-            "description": "SMTP status code that triggered the suppression",
-            "example": "5.1.2",
-            "type": "string"
-          },
-          "smtpDescription": {
-            "description": "SMTP error description",
-            "example": "5.1.1 User Unknown",
-            "type": "string"
-          }
-        },
-        "required": [
-          "recipientAddress",
-          "addedAt",
-          "reason",
-          "smtpCode",
-          "smtpDescription"
-        ],
-        "type": "object"
-      },
-      "SuppressionReason": {
-        "description": "Reason why the recipient was added to the suppression list",
-        "enum": [
-          "Bounce",
-          "Added Manually"
         ],
         "type": "string"
       },
@@ -1246,6 +1178,7 @@
     },
     "/v1beta1/projects/{projectId}/regions/{regionId}/sending-domains/{sendingDomainId}/messages/{messageSpoolId}": {
       "get": {
+        "description": "Returns the details and latest known delivery status for a specific message.\n\n**Note on `status` lifecycle**\n\nA message's status falls in one of two categories:\n\n  1. **Transient states:** `Queued` and `Soft Bounce` are temporary states that may update on subsequent requests as delivery progresses.\n  2. **Settled states:** `Delivered`, `Hard Bounce`, `Expired`, and `Hard Bounce (OOB)` are final states that will not change on subsequent requests.\n",
         "operationId": "GetMessage",
         "parameters": [
           {
@@ -1354,113 +1287,6 @@
         }
       }
     },
-    "/v1beta1/projects/{projectId}/regions/{regionId}/sending-domains/{sendingDomainId}/suppressions": {
-      "post": {
-        "operationId": "AddRecipientToSuppressionList",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/ProjectId"
-          },
-          {
-            "$ref": "#/components/parameters/RegionId"
-          },
-          {
-            "$ref": "#/components/parameters/SendingDomainId"
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AddRecipientToSuppressionListPayload"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Suppression"
-                }
-              }
-            },
-            "description": "Recipient added to suppression list"
-          },
-          "400": {
-            "$ref": "#/components/responses/BadRequest"
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "404": {
-            "$ref": "#/components/responses/NotFound"
-          },
-          "409": {
-            "$ref": "#/components/responses/Conflict"
-          },
-          "500": {
-            "$ref": "#/components/responses/ServerError"
-          }
-        },
-        "summary": "Add a recipient to the suppression list",
-        "x-stackit-authorization": {
-          "actions": [
-            "mailout.sending-domain.suppression.create"
-          ],
-          "resource-id": "projectId",
-          "resource-id-type": "dynamic",
-          "resource-type": "project"
-        }
-      }
-    },
-    "/v1beta1/projects/{projectId}/regions/{regionId}/sending-domains/{sendingDomainId}/suppressions/{recipientAddress}": {
-      "delete": {
-        "operationId": "RemoveRecipientFromSuppressionList",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/ProjectId"
-          },
-          {
-            "$ref": "#/components/parameters/RegionId"
-          },
-          {
-            "$ref": "#/components/parameters/SendingDomainId"
-          },
-          {
-            "$ref": "#/components/parameters/RecipientAddress"
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Recipient removed from suppression list"
-          },
-          "400": {
-            "$ref": "#/components/responses/BadRequest"
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "404": {
-            "$ref": "#/components/responses/NotFound"
-          },
-          "500": {
-            "$ref": "#/components/responses/ServerError"
-          }
-        },
-        "summary": "Delete a recipient from the suppression list",
-        "x-stackit-authorization": {
-          "actions": [
-            "mailout.sending-domain.suppression.delete"
-          ],
-          "resource-id": "projectId",
-          "resource-id-type": "dynamic",
-          "resource-type": "project"
-        }
-      }
-    },
     "/v1beta1/projects/{projectId}/regions/{regionId}/sending-domains/{sendingDomainId}/validate": {
       "post": {
         "operationId": "ValidateSendingDomain",
@@ -1511,13 +1337,10 @@
   ],
   "servers": [
     {
-      "url": "https://mailout.api.{region}stackit.cloud",
+      "url": "https://mailout.api.stackit.cloud",
       "variables": {
         "region": {
-          "default": "eu01.",
-          "enum": [
-            "eu01."
-          ]
+          "default": "global"
         }
       }
     }

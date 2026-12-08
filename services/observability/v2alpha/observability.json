@@ -18,7 +18,7 @@
         ],
         "type": "object"
       },
-      "ActionEnum": {
+      "Action": {
         "description": "* `replace` - replace\n* `keep` - keep\n* `drop` - drop\n* `hashmod` - hashmod\n* `labelmap` - labelmap\n* `labeldrop` - labeldrop\n* `labelkeep` - labelkeep",
         "enum": [
           "replace",
@@ -83,7 +83,7 @@
         ],
         "type": "object"
       },
-      "AppliedLimitTypeEnum": {
+      "AppliedLimitType": {
         "description": "* `instanceLimit` - Default instance limit\n* `customLimit` - Specific user limit",
         "enum": [
           "instanceLimit",
@@ -91,7 +91,7 @@
         ],
         "type": "string"
       },
-      "BackupTargetEnum": {
+      "BackupTarget": {
         "description": "* `alertConfig` - alertConfig\n* `alertRules` - alertRules\n* `scrapeConfig` - scrapeConfig\n* `grafana` - grafana",
         "enum": [
           "alertConfig",
@@ -639,7 +639,7 @@
           "scheme": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/SchemeEnum"
+                "$ref": "#/components/schemas/Scheme"
               }
             ],
             "default": "http",
@@ -705,7 +705,7 @@
           "appliedLimitType": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/AppliedLimitTypeEnum"
+                "$ref": "#/components/schemas/AppliedLimitType"
               }
             ],
             "description": "Indicates the currently active limit type for these credentials.\n\n* `instanceLimit` - Default instance limit\n* `customLimit` - Specific user limit"
@@ -1409,7 +1409,7 @@
           "status": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/StatusEnum"
+                "$ref": "#/components/schemas/Status"
               }
             ],
             "description": "Current provisioning status of the instance.",
@@ -1454,7 +1454,7 @@
           "status": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/StatusEnum"
+                "$ref": "#/components/schemas/Status"
               }
             ],
             "description": "Current provisioning status of the instance.",
@@ -1994,7 +1994,7 @@
           "action": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/ActionEnum"
+                "$ref": "#/components/schemas/Action"
               }
             ],
             "default": "replace",
@@ -2046,7 +2046,7 @@
           "action": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/ActionEnum"
+                "$ref": "#/components/schemas/Action"
               }
             ],
             "default": "replace",
@@ -2500,11 +2500,6 @@
         },
         "type": "object"
       },
-      "NullEnum": {
-        "enum": [
-          null
-        ]
-      },
       "OAuthTwo": {
         "properties": {
           "clientId": {
@@ -2608,7 +2603,7 @@
           "priority": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/PriorityEnum"
+                "$ref": "#/components/schemas/Priority"
               }
             ],
             "description": "OpsGenie alert priority.\n\n* `P1` - P1\n* `P2` - P2\n* `P3` - P3\n* `P4` - P4\n* `P5` - P5"
@@ -2738,7 +2733,7 @@
           "appliedLimitType": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/AppliedLimitTypeEnum"
+                "$ref": "#/components/schemas/AppliedLimitType"
               }
             ],
             "description": "Defines the type of remote-write limit applied to these credentials. Use `instanceLimit` to apply the default instance limit, or `customLimit` to set a specific user limit.\n\n* `instanceLimit` - Default instance limit\n* `customLimit` - Specific user limit"
@@ -2963,17 +2958,14 @@
             "type": "integer"
           },
           "scheme": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Scheme"
+              }
+            ],
             "default": "http",
             "description": "Configures the protocol scheme used for requests. Send `null` during an update to reset this field to the default.\n\n* `http` - http\n* `https` - https",
-            "nullable": true,
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/SchemeEnum"
-              },
-              {
-                "$ref": "#/components/schemas/NullEnum"
-              }
-            ]
+            "nullable": true
           },
           "scrapeInterval": {
             "description": "How frequently to scrape targets from this job.\n\n**Additional Validators:**\n* The minimum interval is `60s`.",
@@ -3161,7 +3153,7 @@
         ],
         "type": "object"
       },
-      "PriorityEnum": {
+      "Priority": {
         "description": "* `P1` - P1\n* `P2` - P2\n* `P3` - P3\n* `P4` - P4\n* `P5` - P5",
         "enum": [
           "P1",
@@ -3289,7 +3281,7 @@
           "restoreTargets": {
             "description": "List of targets to restore from backup.",
             "items": {
-              "$ref": "#/components/schemas/BackupTargetEnum"
+              "$ref": "#/components/schemas/BackupTarget"
             },
             "type": "array"
           }
@@ -3309,7 +3301,7 @@
           "restoreTargets": {
             "description": "List of targets to restore from backup.",
             "items": {
-              "$ref": "#/components/schemas/BackupTargetEnum"
+              "$ref": "#/components/schemas/BackupTarget"
             },
             "type": "array"
           }
@@ -3427,7 +3419,7 @@
         ],
         "type": "object"
       },
-      "SchemeEnum": {
+      "Scheme": {
         "description": "* `http` - http\n* `https` - https",
         "enum": [
           "http",
@@ -3518,7 +3510,7 @@
           "scheme": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/SchemeEnum"
+                "$ref": "#/components/schemas/Scheme"
               }
             ],
             "default": "http",
@@ -3610,7 +3602,7 @@
         ],
         "type": "object"
       },
-      "StatusEnum": {
+      "Status": {
         "enum": [
           "CREATE_FAILED",
           "CREATE_SUCCEEDED",
@@ -3760,7 +3752,7 @@
           "webhookType": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/WebhookTypeEnum"
+                "$ref": "#/components/schemas/WebhookType"
               }
             ],
             "description": "Special webhook integration type. Use `msTeams` for Microsoft Teams or `googleChat` for Google Chat. Omit for a standard webhook.\n\n* `msTeams` - msTeams\n* `googleChat` - googleChat"
@@ -3784,7 +3776,7 @@
           "webhookType": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/WebhookTypeEnum"
+                "$ref": "#/components/schemas/WebhookType"
               }
             ],
             "description": "Special webhook integration type. Use `msTeams` for Microsoft Teams or `googleChat` for Google Chat. Omit for a standard webhook.\n\n* `msTeams` - msTeams\n* `googleChat` - googleChat"
@@ -3795,7 +3787,7 @@
         ],
         "type": "object"
       },
-      "WebhookTypeEnum": {
+      "WebhookType": {
         "description": "* `msTeams` - msTeams\n* `googleChat` - googleChat",
         "enum": [
           "msTeams",
@@ -6358,7 +6350,7 @@
             "name": "backupTargets",
             "schema": {
               "items": {
-                "$ref": "#/components/schemas/BackupTargetEnum"
+                "$ref": "#/components/schemas/BackupTarget"
               },
               "type": "array"
             }

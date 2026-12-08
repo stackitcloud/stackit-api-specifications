@@ -44,7 +44,7 @@
           "inhibitRules": {
             "description": "A list of inhibition rules.",
             "items": {
-              "$ref": "#/components/schemas/InhibitRulesResponse"
+              "$ref": "#/components/schemas/InhibitRuleResponse"
             },
             "type": "array"
           },
@@ -88,6 +88,16 @@
         "enum": [
           "instanceLimit",
           "customLimit"
+        ],
+        "type": "string"
+      },
+      "BackupTargetEnum": {
+        "description": "* `alertConfig` - alertConfig\n* `alertRules` - alertRules\n* `scrapeConfig` - scrapeConfig\n* `grafana` - grafana",
+        "enum": [
+          "alertConfig",
+          "alertRules",
+          "scrapeConfig",
+          "grafana"
         ],
         "type": "string"
       },
@@ -1318,7 +1328,7 @@
         ],
         "type": "object"
       },
-      "InhibitRulesRequest": {
+      "InhibitRuleRequest": {
         "properties": {
           "equal": {
             "description": "Labels whose values must match in the source and target alerts for the inhibition rule to apply.",
@@ -1353,7 +1363,7 @@
         },
         "type": "object"
       },
-      "InhibitRulesResponse": {
+      "InhibitRuleResponse": {
         "properties": {
           "equal": {
             "description": "Labels whose values must match in the source and target alerts for the inhibition rule to apply.",
@@ -1377,6 +1387,41 @@
             "type": "array"
           }
         },
+        "type": "object"
+      },
+      "InstanceOverview": {
+        "properties": {
+          "instanceId": {
+            "description": "Unique UUID of the instance.",
+            "format": "uuid",
+            "readOnly": true,
+            "type": "string"
+          },
+          "name": {
+            "description": "Human-readable name of the instance.",
+            "type": "string"
+          },
+          "planName": {
+            "description": "Name of the plan.",
+            "readOnly": true,
+            "type": "string"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StatusEnum"
+              }
+            ],
+            "description": "Current provisioning status of the instance.",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "instanceId",
+          "name",
+          "planName",
+          "status"
+        ],
         "type": "object"
       },
       "InstanceResponse": {
@@ -1549,47 +1594,12 @@
         ],
         "type": "object"
       },
-      "ListInstances": {
-        "properties": {
-          "instanceId": {
-            "description": "Unique UUID of the instance.",
-            "format": "uuid",
-            "readOnly": true,
-            "type": "string"
-          },
-          "name": {
-            "description": "Human-readable name of the instance.",
-            "type": "string"
-          },
-          "planName": {
-            "description": "Name of the plan.",
-            "readOnly": true,
-            "type": "string"
-          },
-          "status": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/StatusEnum"
-              }
-            ],
-            "description": "Current provisioning status of the instance.",
-            "readOnly": true
-          }
-        },
-        "required": [
-          "instanceId",
-          "name",
-          "planName",
-          "status"
-        ],
-        "type": "object"
-      },
-      "ListInstancesResponse": {
+      "ListInstanceOverviewsResponse": {
         "properties": {
           "instances": {
             "description": "List of all instances inside the project.",
             "items": {
-              "$ref": "#/components/schemas/ListInstances"
+              "$ref": "#/components/schemas/InstanceOverview"
             },
             "type": "array"
           }
@@ -2670,7 +2680,7 @@
           "inhibitRules": {
             "description": "A list of inhibition rules.",
             "items": {
-              "$ref": "#/components/schemas/InhibitRulesRequest"
+              "$ref": "#/components/schemas/InhibitRuleRequest"
             },
             "nullable": true,
             "type": "array"
@@ -3279,7 +3289,7 @@
           "restoreTargets": {
             "description": "List of targets to restore from backup.",
             "items": {
-              "$ref": "#/components/schemas/RestoreTargetsEnum"
+              "$ref": "#/components/schemas/BackupTargetEnum"
             },
             "type": "array"
           }
@@ -3299,7 +3309,7 @@
           "restoreTargets": {
             "description": "List of targets to restore from backup.",
             "items": {
-              "$ref": "#/components/schemas/RestoreTargetsEnum"
+              "$ref": "#/components/schemas/BackupTargetEnum"
             },
             "type": "array"
           }
@@ -3309,16 +3319,6 @@
           "restoreTargets"
         ],
         "type": "object"
-      },
-      "RestoreTargetsEnum": {
-        "description": "* `alertConfig` - alertConfig\n* `alertRules` - alertRules\n* `scrapeConfig` - scrapeConfig\n* `grafana` - grafana",
-        "enum": [
-          "alertConfig",
-          "alertRules",
-          "scrapeConfig",
-          "grafana"
-        ],
-        "type": "string"
       },
       "RouteRequest": {
         "properties": {
@@ -3808,7 +3808,7 @@
   "info": {
     "description": "This API provides endpoints for managing STACKIT Observability instances.",
     "title": "STACKIT Observability API",
-    "version": "2alpha.9.8"
+    "version": "2alpha.9.9"
   },
   "openapi": "3.0.3",
   "paths": {
@@ -3860,7 +3860,7 @@
                   }
                 },
                 "schema": {
-                  "$ref": "#/components/schemas/ListInstancesResponse"
+                  "$ref": "#/components/schemas/ListInstanceOverviewsResponse"
                 }
               }
             },
@@ -6353,19 +6353,12 @@
         "operationId": "ListBackups",
         "parameters": [
           {
-            "description": "Filter results by specific backup targets.",
+            "description": "Filter by specific backup targets.",
             "in": "query",
             "name": "backupTargets",
             "schema": {
               "items": {
-                "description": "* `alertConfig` - alertConfig\n* `alertRules` - alertRules\n* `scrapeConfig` - scrapeConfig\n* `grafana` - grafana",
-                "enum": [
-                  "alertConfig",
-                  "alertRules",
-                  "scrapeConfig",
-                  "grafana"
-                ],
-                "type": "string"
+                "$ref": "#/components/schemas/BackupTargetEnum"
               },
               "type": "array"
             }

@@ -1,0 +1,702 @@
+{
+  "components": {
+    "parameters": {
+      "ProjectId": {
+        "in": "path",
+        "name": "projectId",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/ProjectId"
+        }
+      },
+      "ResourceId": {
+        "description": "The resourceId of the booking",
+        "in": "path",
+        "name": "resourceId",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/ResourceId"
+        }
+      }
+    },
+    "responses": {
+      "BookedPlanDetailsResponse": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/BookedPlanDetails"
+            }
+          }
+        },
+        "description": "Details for a booked plan"
+      },
+      "BookingListResponse": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProjectBookingList"
+            }
+          }
+        },
+        "description": "Successful response with list of bookings"
+      },
+      "ChangePlanResponse": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ChangedPlan"
+            }
+          }
+        },
+        "description": "The booking of the support plan was accepted"
+      },
+      "ErrorResponse": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/DetailedError"
+            }
+          }
+        },
+        "description": "Error response"
+      },
+      "OfferingsResponse": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "items": {
+                "$ref": "#/components/schemas/Offering"
+              },
+              "type": "array"
+            }
+          }
+        },
+        "description": "List of offering, specific for a project"
+      }
+    },
+    "schemas": {
+      "BookedPlanDetails": {
+        "additionalProperties": true,
+        "properties": {
+          "bookingStatus": {
+            "$ref": "#/components/schemas/BookingStatusType"
+          },
+          "communicationChannels": {
+            "items": {
+              "$ref": "#/components/schemas/CommunicationChannelType"
+            },
+            "type": "array"
+          },
+          "dedicatedPhoneNumber": {
+            "description": "Only set for SUS",
+            "nullable": true,
+            "type": "string"
+          },
+          "endDate": {
+            "description": "Date in RFC3339 format, is null when the booking has not been cancelled or revoked",
+            "example": "2026-09-30T23:59:59+02:00",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "finPenaltySLAVio80Pct": {
+            "description": "Financial Penalty for SLA Violation \u003c 80 (in %), value is null for SES",
+            "format": "int32",
+            "nullable": true,
+            "type": "integer"
+          },
+          "finPenaltySLAVio90_80Pct": {
+            "description": "Financial Penalty for SLA Violation \u003c 90 - 80 (in %), value is null for SES",
+            "format": "int32",
+            "nullable": true,
+            "type": "integer"
+          },
+          "location": {
+            "$ref": "#/components/schemas/Location"
+          },
+          "name": {
+            "$ref": "#/components/schemas/PlanName"
+          },
+          "planType": {
+            "$ref": "#/components/schemas/PlanType"
+          },
+          "projectId": {
+            "$ref": "#/components/schemas/ProjectId"
+          },
+          "resourceId": {
+            "$ref": "#/components/schemas/ResourceId"
+          },
+          "resourceStatus": {
+            "$ref": "#/components/schemas/ResourceStatusType"
+          },
+          "serviceHours": {
+            "items": {
+              "$ref": "#/components/schemas/ServiceHours"
+            },
+            "type": "array"
+          },
+          "sku": {
+            "$ref": "#/components/schemas/SKU"
+          },
+          "slaGoalInPercent": {
+            "description": "SLA Goal (%), value is null for SES",
+            "format": "int32",
+            "nullable": true,
+            "type": "integer"
+          },
+          "startDate": {
+            "description": "Date in RFC3339 format",
+            "example": "2026-03-01T00:00:00+01:00",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "projectId",
+          "resourceId",
+          "sku",
+          "planType",
+          "name",
+          "bookingStatus",
+          "resourceStatus",
+          "location",
+          "communicationChannels",
+          "startDate",
+          "serviceHours"
+        ],
+        "type": "object"
+      },
+      "Booking": {
+        "properties": {
+          "bookedAt": {
+            "description": "Date and time in RFC3339 format",
+            "format": "date-time",
+            "type": "string"
+          },
+          "bookingStatus": {
+            "$ref": "#/components/schemas/BookingStatusType"
+          },
+          "endDate": {
+            "description": "Date in RFC3339 format, is null when the booking has not been cancelled or revoked",
+            "example": "2026-09-30T23:59:59+02:00",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "planType": {
+            "$ref": "#/components/schemas/PlanType"
+          },
+          "resourceId": {
+            "$ref": "#/components/schemas/ResourceId"
+          },
+          "resourceStatus": {
+            "$ref": "#/components/schemas/ResourceStatusType"
+          },
+          "sku": {
+            "$ref": "#/components/schemas/SKU"
+          },
+          "skuName": {
+            "type": "string"
+          },
+          "startDate": {
+            "description": "Date in RFC3339 format",
+            "example": "2026-03-01T00:00:00+01:00",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "resourceId",
+          "sku",
+          "skuName",
+          "planType",
+          "resourceStatus",
+          "bookingStatus",
+          "bookedAt",
+          "startDate"
+        ],
+        "type": "object"
+      },
+      "BookingStatusType": {
+        "description": "Status of the booking:\n- APPROVED: plan is booked\n- REJECTED: booking request has been rejected\n- REVOKED: booking has been revoked (cancelled) before the start\n- CANCELLED: plan has been cancelled\n",
+        "enum": [
+          "BOOKING_STATUS_APPROVED",
+          "BOOKING_STATUS_REJECTED",
+          "BOOKING_STATUS_REVOKED",
+          "BOOKING_STATUS_CANCELLED"
+        ],
+        "type": "string"
+      },
+      "ChangedPlan": {
+        "description": "Change request accepted",
+        "properties": {
+          "bookingStatus": {
+            "$ref": "#/components/schemas/BookingStatusType"
+          },
+          "resourceId": {
+            "$ref": "#/components/schemas/ResourceId"
+          }
+        },
+        "required": [
+          "resourceId",
+          "bookingStatus"
+        ],
+        "type": "object"
+      },
+      "CommunicationChannelType": {
+        "description": "Available communication channels:\n- Portal\n- Telephone\n- Dedicated phone number\n",
+        "enum": [
+          "COMMUNICATION_CHANNEL_PORTAL",
+          "COMMUNICATION_CHANNEL_TELEPHONE",
+          "COMMUNICATION_CHANNEL_DEDICATED_PHONE_NUMBER"
+        ],
+        "type": "string"
+      },
+      "DetailedError": {
+        "properties": {
+          "code": {
+            "example": 400,
+            "format": "int32",
+            "type": "integer"
+          },
+          "details": {
+            "example": "Invalid request parameter",
+            "type": "string"
+          },
+          "error": {
+            "example": "BAD_REQUEST",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "error",
+          "details"
+        ],
+        "type": "object"
+      },
+      "IncidentType": {
+        "description": "Incident types:\n- Incident\n- Incident (business critical)\n- Service Request\n",
+        "enum": [
+          "INCIDENT_TYPE_INCIDENT",
+          "INCIDENT_TYPE_BUSINESS_CRITICAL",
+          "INCIDENT_TYPE_SERVICE_REQUEST"
+        ],
+        "type": "string"
+      },
+      "Location": {
+        "description": "Location of the support team",
+        "example": "Europe",
+        "type": "string"
+      },
+      "Offering": {
+        "additionalProperties": true,
+        "properties": {
+          "changeDate": {
+            "example": "2026-02-01",
+            "format": "date",
+            "type": "string"
+          },
+          "communicationChannels": {
+            "items": {
+              "$ref": "#/components/schemas/CommunicationChannelType"
+            },
+            "type": "array"
+          },
+          "currency": {
+            "example": "EUR",
+            "type": "string"
+          },
+          "location": {
+            "$ref": "#/components/schemas/Location"
+          },
+          "monthlyPrice": {
+            "type": "number"
+          },
+          "name": {
+            "$ref": "#/components/schemas/PlanName"
+          },
+          "planType": {
+            "$ref": "#/components/schemas/PlanType"
+          },
+          "serviceHours": {
+            "items": {
+              "$ref": "#/components/schemas/ServiceHours"
+            },
+            "type": "array"
+          },
+          "sku": {
+            "$ref": "#/components/schemas/SKU"
+          },
+          "status": {
+            "$ref": "#/components/schemas/OfferingStatusType"
+          }
+        },
+        "required": [
+          "sku",
+          "planType",
+          "name",
+          "monthlyPrice",
+          "currency",
+          "status",
+          "location",
+          "communicationChannels",
+          "changeDate",
+          "serviceHours"
+        ],
+        "type": "object"
+      },
+      "OfferingStatusType": {
+        "description": "- BOOKED: The plan is currently active\n- REQUESTED: The plan has been booked but is not active yet\n- CANCELLED: The plan has been cancelled but is still active\n- BOOKABLE: The plan can be booked\n- NOT_BOOKABLE: The plan can not be booked\n- REQUEST_REQUIRED: Ultimate Support Plan (SUS) only, SUS has to be requested by the organization\n",
+        "enum": [
+          "STATUS_BOOKED",
+          "STATUS_REQUESTED",
+          "STATUS_CANCELLED",
+          "STATUS_BOOKABLE",
+          "STATUS_NOT_BOOKABLE",
+          "STATUS_REQUEST_REQUIRED"
+        ],
+        "type": "string"
+      },
+      "PlanName": {
+        "description": "The name/title of the support plan",
+        "example": "Support-Advanced-GLOBAL",
+        "type": "string"
+      },
+      "PlanType": {
+        "enum": [
+          "ESSENTIAL",
+          "ADVANCED",
+          "ULTIMATE"
+        ],
+        "type": "string"
+      },
+      "ProjectBookingList": {
+        "properties": {
+          "bookings": {
+            "items": {
+              "$ref": "#/components/schemas/Booking"
+            },
+            "type": "array"
+          },
+          "nextPageToken": {
+            "type": "string"
+          },
+          "projectId": {
+            "$ref": "#/components/schemas/ProjectId"
+          }
+        },
+        "required": [
+          "projectId",
+          "bookings"
+        ],
+        "type": "object"
+      },
+      "ProjectId": {
+        "description": "The Id of the project which requests the plan",
+        "format": "uuid",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+        "type": "string"
+      },
+      "ResourceId": {
+        "description": "The resourceId of the booking, generated by the SLM application",
+        "format": "uuid",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+        "type": "string"
+      },
+      "ResourceStatusType": {
+        "description": "Status of the plan:\n- INACTIVE: plan has been booked but is not active yet\n- ACTIVE: plan has been booked and is active\n- CLOSED: plan has ended\n- REVOKED: booking has been revoked (cancelled) before start\n- REJECTED: booking request for this plan has been rejected\n",
+        "enum": [
+          "RESOURCE_STATUS_INACTIVE",
+          "RESOURCE_STATUS_ACTIVE",
+          "RESOURCE_STATUS_CLOSED",
+          "RESOURCE_STATUS_REVOKED",
+          "RESOURCE_STATUS_REJECTED"
+        ],
+        "type": "string"
+      },
+      "SKU": {
+        "description": "The Stock Keeping Unit of the support plan",
+        "example": "ST-0199090",
+        "pattern": "^[A-Z]{2}-[0-9]+$",
+        "type": "string"
+      },
+      "ServiceHours": {
+        "properties": {
+          "reactionTimeInMins": {
+            "description": "Reaction Time (in mins), a null value means 'best effort'",
+            "format": "int32",
+            "nullable": true,
+            "type": "integer"
+          },
+          "responseTimeInMins": {
+            "description": "Response Time (in mins), a null value means 'best effort'",
+            "format": "int32",
+            "nullable": true,
+            "type": "integer"
+          },
+          "serviceHours": {
+            "$ref": "#/components/schemas/ServiceHoursType"
+          },
+          "type": {
+            "$ref": "#/components/schemas/IncidentType"
+          }
+        },
+        "required": [
+          "type",
+          "serviceHours"
+        ],
+        "type": "object"
+      },
+      "ServiceHoursType": {
+        "description": "- STACKIT 24/7\n- STACKIT 8to18\n- Best Effort\n",
+        "enum": [
+          "SERVICE_HOURS_24_7",
+          "SERVICE_HOURS_8_TO_18",
+          "SERVICE_HOURS_BEST_EFFORT"
+        ],
+        "type": "string"
+      },
+      "bookPlanPayload": {
+        "additionalProperties": true,
+        "properties": {
+          "sku": {
+            "$ref": "#/components/schemas/SKU"
+          }
+        },
+        "required": [
+          "sku"
+        ],
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "description": "API for booking support plans",
+    "title": "STACKIT Support Plan Booking API",
+    "version": "1alpha2.0.0"
+  },
+  "openapi": "3.0.0",
+  "paths": {
+    "/v1alpha2/projects/{projectId}/bookings": {
+      "get": {
+        "operationId": "getBookings",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ProjectId"
+          },
+          {
+            "description": "The maximum number of items to return. If unspecified, at most 50 items will be returned. Maximum is 1000.",
+            "in": "query",
+            "name": "pageSize",
+            "schema": {
+              "format": "int32",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "A page token received from a previous call to retrieve the subsequent page.",
+            "in": "query",
+            "name": "pageToken",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/BookingListResponse"
+          },
+          "400": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/ErrorResponse"
+          }
+        },
+        "summary": "Get all booking requests",
+        "x-stackit-authorization": {
+          "actions": [
+            "support.plan.list"
+          ],
+          "resource-id": "projectId",
+          "resource-id-type": "dynamic",
+          "resource-type": "project"
+        }
+      },
+      "post": {
+        "operationId": "bookPlan",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ProjectId"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/bookPlanPayload"
+              }
+            }
+          },
+          "description": "Book a support plan",
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "$ref": "#/components/responses/ChangePlanResponse"
+          },
+          "400": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "409": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "422": {
+            "$ref": "#/components/responses/ErrorResponse"
+          }
+        },
+        "summary": "Book a support plan",
+        "x-stackit-authorization": {
+          "actions": [
+            "support.plan.edit"
+          ],
+          "resource-id": "projectId",
+          "resource-id-type": "dynamic",
+          "resource-type": "project"
+        }
+      }
+    },
+    "/v1alpha2/projects/{projectId}/bookings/{resourceId}": {
+      "delete": {
+        "operationId": "cancelPlan",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ProjectId"
+          },
+          {
+            "$ref": "#/components/parameters/ResourceId"
+          }
+        ],
+        "responses": {
+          "202": {
+            "$ref": "#/components/responses/ChangePlanResponse"
+          },
+          "400": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "409": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "422": {
+            "$ref": "#/components/responses/ErrorResponse"
+          }
+        },
+        "summary": "Cancel a booked support plan",
+        "x-stackit-authorization": {
+          "actions": [
+            "support.plan.edit"
+          ],
+          "resource-id": "projectId",
+          "resource-id-type": "dynamic",
+          "resource-type": "project"
+        }
+      },
+      "get": {
+        "operationId": "getBookingDetails",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ProjectId"
+          },
+          {
+            "$ref": "#/components/parameters/ResourceId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/BookedPlanDetailsResponse"
+          },
+          "400": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/ErrorResponse"
+          }
+        },
+        "summary": "Get details of a booked support plan",
+        "x-stackit-authorization": {
+          "actions": [
+            "support.plan.get"
+          ],
+          "resource-id": "projectId",
+          "resource-id-type": "dynamic",
+          "resource-type": "project"
+        }
+      }
+    },
+    "/v1alpha2/projects/{projectId}/offerings": {
+      "get": {
+        "operationId": "getAvailablePlans",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ProjectId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/OfferingsResponse"
+          },
+          "400": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/ErrorResponse"
+          }
+        },
+        "summary": "Get all available support plans",
+        "x-stackit-authorization": {
+          "actions": [
+            "support.offering.list"
+          ],
+          "resource-id": "projectId",
+          "resource-id-type": "dynamic",
+          "resource-type": "project"
+        }
+      }
+    }
+  },
+  "servers": [
+    {
+      "url": "https://support-booking.api.{region}stackit.cloud",
+      "variables": {
+        "region": {
+          "default": "eu01.",
+          "enum": [
+            "eu01."
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -2,7 +2,7 @@
   "components": {
     "schemas": {
       "Action": {
-        "description": "The protective stance action. ACTION_DENY forces a 403 status response code.",
+        "description": "The disruptive action the WAF applies when the rule matches. One of:\n  * `ACTION_DENY`  - block the request and return HTTP 403 to the client. Request processing stops; no subsequent WAF rule or upstream backend is reached.\n  * `ACTION_PASS`  - allow the request to continue through the remaining WAF rule chain. This rule's match is still recorded (see `log`) but no block is issued; later rules may still deny the request.\n  * `ACTION_ALLOW` - whitelist the request: skip all remaining WAF custom rules and forward it to the upstream backend as-is. Use sparingly - this bypasses every downstream protection.\n",
         "enum": [
           "ACTION_DENY",
           "ACTION_PASS",
@@ -17,12 +17,12 @@
             "$ref": "#/components/schemas/Action"
           },
           "log": {
-            "description": "Determines whether an entry should be generated in the security ledger upon a rule hit.",
+            "description": "Static text or dynamic SecLang macro expansions (e.g., %{MATCHED_VAR}, runtime engine/transaction variables) logged with each rule match (maps to SecLang logdata). Surfacing runtime values alongside threat or whitelist context speeds up operator triage. Ignored when log is false.",
             "example": true,
             "type": "boolean"
           },
           "logMsg": {
-            "description": "Custom notification message string mapped to underlying logdata contexts.",
+            "description": "Free-form message attached to every security-log entry produced by this rule (maps to SecLang `logdata`). Use it to describe the threat or whitelist intent so operators can triage hits quickly. Ignored when `log` is false.",
             "example": "This is my rule and it does stuff",
             "type": "string"
           }
@@ -136,14 +136,14 @@
             "$ref": "#/components/schemas/Behavior"
           },
           "conditions": {
-            "description": "[HINT] Order matters! First condition match triggers execution.",
+            "description": "Conjunctive (AND) list of checks against the request. The rule's behavior is applied only when every condition matches; an empty list is rejected.",
             "items": {
               "$ref": "#/components/schemas/Condition"
             },
             "type": "array"
           },
           "description": {
-            "description": "A clear description explaining the threat vector or criteria addressed by this rule.",
+            "description": "Human-readable intent of the rule (threat vector, whitelist reason, ticket reference, ...). Not evaluated by the engine; surfaces in the API and in dashboards to aid review.",
             "example": "This is the motivation why this rule exists",
             "type": "string"
           }
@@ -854,7 +854,10 @@
           "TRANSFORMATION_NONE",
           "TRANSFORMATION_TRIM",
           "TRANSFORMATION_UPPERCASE",
-          "TRANSFORMATION_UTF8_TO_UNICODE"
+          "TRANSFORMATION_UTF8_TO_UNICODE",
+          "TRANSFORMATION_URL_DECODE",
+          "TRANSFORMATION_HEX_DECODE",
+          "TRANSFORMATION_BASE64_DECODE"
         ],
         "type": "string"
       },

@@ -65,13 +65,18 @@ jobs:
       
       - name: Generate SDK
         run: make generate-go-sdk
-      
+
+      - name: Configure git to use GitHub CLI for HTTPS
+        env:
+          GH_TOKEN: ${{ secrets.SDK_PR_TOKEN }}
+        run: gh auth setup-git
+
       - name: Push SDK
         env:
           GH_REPO: "stackitcloud/stackit-sdk-go"
           GH_TOKEN: ${{ secrets.SDK_PR_TOKEN }}
         run: |
-          scripts/sdk-create-pr.sh "oas-bot-${{ github.run_id }}" "Generated from GitHub run [${{ github.run_id }}](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})"
+          scripts/sdk-create-pr.sh "oas-bot-${{ github.run_id }}" "Generated from GitHub run [${{ github.run_id }}](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})" "https://github.com/stackitcloud/stackit-sdk-go.git" "go"
 
   main-python:
     name: "[Python] Update SDK Repo"
@@ -118,24 +123,23 @@ jobs:
       - name: Install Python SDK
         working-directory: ./sdk-repo-updated
         run: make install-dev
-      
+
+      - name: Configure git to use GitHub CLI for HTTPS
+        env:
+          GH_TOKEN: ${{ secrets.SDK_PR_TOKEN }}
+        run: gh auth setup-git
+
       - name: Push Python SDK
         env:
           GH_REPO: "stackitcloud/stackit-sdk-python"
           GH_TOKEN: ${{ secrets.SDK_PR_TOKEN }}
         run: |
-          scripts/sdk-create-pr.sh "generator-bot-${{ github.run_id }}" "Generated from GitHub run [${{ github.run_id }}](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})" "git@github.com:stackitcloud/stackit-sdk-python.git" "python"
+          scripts/sdk-create-pr.sh "generator-bot-${{ github.run_id }}" "Generated from GitHub run [${{ github.run_id }}](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})" "https://github.com/stackitcloud/stackit-sdk-python.git" "python"
 
   main-java:
     name: "[Java] Update SDK Repo"
     runs-on: ubuntu-latest
     steps:
-      - name: Install SSH Key
-        uses: shimataro/ssh-key-action@87a8f067114a8ce263df83e9ed5c849953548bc3 # v2.8.1
-        with:
-          key: ${{ secrets.SSH_PRIVATE_KEY }}
-          known_hosts: ${{ vars.SSH_KNOWN_HOSTS }}
-
       - name: Install Java
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
@@ -154,10 +158,15 @@ jobs:
       
       - name: Generate SDK
         run: make generate-java-sdk
-      
+
+      - name: Configure git to use GitHub CLI for HTTPS
+        env:
+          GH_TOKEN: ${{ secrets.SDK_PR_TOKEN }}
+        run: gh auth setup-git
+
       - name: Push Java SDK
         env:
           GH_REPO: "stackitcloud/stackit-sdk-java"
           GH_TOKEN: ${{ secrets.SDK_PR_TOKEN }}
         run: |
-          scripts/sdk-create-pr.sh "generator-bot-${{ github.run_id }}" "Generated from GitHub run [${{ github.run_id }}](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})" "git@github.com:stackitcloud/stackit-sdk-java.git" "java"
+          scripts/sdk-create-pr.sh "generator-bot-${{ github.run_id }}" "Generated from GitHub run [${{ github.run_id }}](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})" "https://github.com/stackitcloud/stackit-sdk-java.git" "java"

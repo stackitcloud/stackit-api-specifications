@@ -13,6 +13,7 @@
             "description": "The display name of the group. Must start and end with a lowercase letter, German umlaut (ä, ü, ö, ß), or number, and can only contain lowercase letters, umlauts, numbers, hyphens, and underscores.",
             "example": "developers-group",
             "maxLength": 255,
+            "pattern": "^[a-zäüöß0-9](?:[a-zäüöß0-9_\\-]*[a-zäüöß0-9])?$",
             "type": "string"
           }
         },
@@ -41,18 +42,48 @@
             "type": "string"
           },
           "origin": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Origin"
-              }
-            ],
+            "$ref": "#/components/schemas/Origin",
             "example": "STACKIT",
             "type": "object"
           }
         },
         "type": "object"
       },
-      "GetGroupResponse": {
+      "Error": {
+        "properties": {
+          "error": {
+            "description": "HTTP status text.",
+            "type": "string"
+          },
+          "message": {
+            "description": "Human-readable error detail.",
+            "type": "string"
+          },
+          "path": {
+            "description": "Request path that produced the error.",
+            "type": "string"
+          },
+          "status": {
+            "description": "HTTP status code.",
+            "type": "integer"
+          },
+          "timeStamp": {
+            "description": "Time the error response was generated.",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "error",
+          "message",
+          "path",
+          "status",
+          "timeStamp"
+        ],
+        "type": "object"
+      },
+      "Group": {
+        "description": "Response object for group entity.",
         "properties": {
           "createdAt": {
             "example": "2023-01-01T12:00:00Z",
@@ -75,89 +106,108 @@
             "type": "boolean"
           },
           "origin": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Origin"
-              }
-            ],
+            "$ref": "#/components/schemas/Origin",
             "example": "STACKIT",
             "type": "object"
           }
         },
+        "required": [
+          "createdAt",
+          "description",
+          "displayName",
+          "id",
+          "isTopLevel",
+          "origin"
+        ],
         "type": "object"
       },
-      "GetUserResponse": {
-        "properties": {
-          "createdAt": {
-            "example": "2019-08-24T14:15:22Z",
-            "type": "string"
-          },
-          "displayName": {
-            "example": "John Doe",
-            "type": "string"
-          },
-          "email": {
-            "example": "john.doe@example.com",
-            "type": "string"
-          },
-          "id": {
-            "example": "123e4567-e89b-12d3-a456-426614174000",
-            "type": "string"
-          },
-          "origin": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Origin"
-              }
-            ],
-            "example": "STACKIT",
-            "type": "object"
-          }
-        },
-        "type": "object"
-      },
-      "ListGroupResponse": {
+      "ListGroupsResponse": {
+        "description": "Response object for group list.",
         "properties": {
           "groups": {
             "items": {
-              "$ref": "#/components/schemas/GetGroupResponse"
+              "$ref": "#/components/schemas/Group"
             },
             "type": "array"
           },
-          "total": {
+          "next_page_token": {
+            "example": "opaque-token-string",
+            "type": "string"
+          },
+          "total_size": {
             "example": 1,
             "type": "integer"
           }
         },
+        "required": [
+          "groups",
+          "next_page_token",
+          "total_size"
+        ],
         "type": "object"
       },
-      "ListUserResponse": {
+      "ListMembersResponse": {
+        "description": "Response object for group updates.",
         "properties": {
-          "total": {
+          "members": {
+            "items": {
+              "$ref": "#/components/schemas/Member"
+            },
+            "type": "array"
+          },
+          "next_page_token": {
+            "example": "opaque-token-string",
+            "type": "string"
+          },
+          "total_size": {
+            "example": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "members",
+          "next_page_token",
+          "total_size"
+        ],
+        "type": "object"
+      },
+      "ListUsersResponse": {
+        "description": "Response object for User list.",
+        "properties": {
+          "next_page_token": {
+            "example": "opaque-token-string",
+            "type": "string"
+          },
+          "total_size": {
             "example": 1,
             "type": "integer"
           },
           "users": {
             "items": {
-              "$ref": "#/components/schemas/GetUserResponse"
+              "$ref": "#/components/schemas/User"
             },
             "type": "array"
           }
         },
+        "required": [
+          "next_page_token",
+          "total_size",
+          "users"
+        ],
         "type": "object"
       },
-      "MemberResponse": {
+      "Member": {
         "properties": {
+          "display_name": {
+            "example": "user",
+            "type": "string"
+          },
           "id": {
             "example": "user-12345",
             "type": "string"
           },
           "type": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/MemberType"
-              }
-            ],
+            "$ref": "#/components/schemas/MemberType",
             "example": "user",
             "type": "object"
           }
@@ -172,22 +222,6 @@
         ],
         "type": "string"
       },
-      "MembersResponse": {
-        "description": "Response object for group updates.",
-        "properties": {
-          "id": {
-            "example": "123e4567-e89b-12d3-a456-426614174000",
-            "type": "string"
-          },
-          "members": {
-            "items": {
-              "$ref": "#/components/schemas/MemberResponse"
-            },
-            "type": "array"
-          }
-        },
-        "type": "object"
-      },
       "Origin": {
         "description": "The system of origin for the resource.",
         "enum": [
@@ -195,26 +229,6 @@
           "SCIM"
         ],
         "type": "string"
-      },
-      "StandardError": {
-        "properties": {
-          "error": {
-            "type": "string"
-          },
-          "message": {
-            "type": "string"
-          },
-          "path": {
-            "type": "string"
-          },
-          "status": {
-            "type": "integer"
-          },
-          "timeStamp": {
-            "type": "string"
-          }
-        },
-        "type": "object"
       },
       "UpdateGroupMembersPayload": {
         "properties": {
@@ -244,7 +258,6 @@
           }
         },
         "required": [
-          "description",
           "displayName"
         ],
         "type": "object"
@@ -296,15 +309,50 @@
           "type"
         ],
         "type": "object"
+      },
+      "User": {
+        "description": "Response object for User entity.",
+        "properties": {
+          "createdAt": {
+            "example": "2019-08-24T14:15:22Z",
+            "type": "string"
+          },
+          "displayName": {
+            "example": "John Doe",
+            "type": "string"
+          },
+          "email": {
+            "example": "john.doe@example.com",
+            "type": "string"
+          },
+          "id": {
+            "example": "123e4567-e89b-12d3-a456-426614174000",
+            "type": "string"
+          },
+          "origin": {
+            "$ref": "#/components/schemas/Origin",
+            "example": "STACKIT",
+            "type": "object"
+          }
+        },
+        "required": [
+          "createdAt",
+          "displayName",
+          "email",
+          "id",
+          "origin"
+        ],
+        "type": "object"
       }
     }
   },
   "info": {
     "contact": {
-      "email": "info@stackit.cloud"
+      "email": "info@stackit.cloud",
+      "name": "STACKIT Support"
     },
-    "description": "API endpoints of Identity on STACKIT.",
-    "termsOfService": "https://www.stackit.de/en/general-terms-and-conditions/cloud-services/",
+    "description": "API for managing users, groups, and group membership in STACKIT Identity.",
+    "termsOfService": "https://stackit.de/en/imprint",
     "title": "STACKIT Identity API",
     "version": "1.0"
   },
@@ -325,6 +373,7 @@
             }
           },
           {
+            "description": "Filter groups by their display name (exact or partial match depending on your logic).",
             "in": "query",
             "name": "displayName",
             "schema": {
@@ -332,29 +381,17 @@
             }
           },
           {
+            "description": "Sort results by a specific field and direction (e.g., \"displayName desc\").",
             "in": "query",
-            "name": "order",
+            "name": "order_by",
             "schema": {
-              "default": "asc",
-              "enum": [
-                "asc",
-                "desc"
-              ],
               "type": "string"
             }
           },
           {
+            "description": "The number of items to return per page.",
             "in": "query",
-            "name": "page",
-            "schema": {
-              "default": 1,
-              "minimum": 1,
-              "type": "integer"
-            }
-          },
-          {
-            "in": "query",
-            "name": "pageSize",
+            "name": "page_size",
             "schema": {
               "default": 30,
               "minimum": 1,
@@ -362,8 +399,9 @@
             }
           },
           {
+            "description": "The specific page number to retrieve.",
             "in": "query",
-            "name": "sortBy",
+            "name": "page_token",
             "schema": {
               "type": "string"
             }
@@ -374,7 +412,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ListGroupResponse"
+                  "$ref": "#/components/schemas/ListGroupsResponse"
                 }
               }
             },
@@ -384,7 +422,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/StandardError"
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             },
@@ -394,7 +432,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/StandardError"
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             },
@@ -404,7 +442,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/StandardError"
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             },
@@ -414,7 +452,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/StandardError"
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             },
@@ -471,7 +509,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/StandardError"
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             },
@@ -481,7 +519,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/StandardError"
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             },
@@ -491,7 +529,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/StandardError"
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             },
@@ -501,7 +539,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/StandardError"
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             },
@@ -511,7 +549,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/StandardError"
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             },
@@ -570,7 +608,7 @@
             "content": {
               "*/*": {
                 "schema": {
-                  "$ref": "#/components/schemas/StandardError"
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             },
@@ -580,7 +618,7 @@
             "content": {
               "*/*": {
                 "schema": {
-                  "$ref": "#/components/schemas/StandardError"
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             },
@@ -590,7 +628,7 @@
             "content": {
               "*/*": {
                 "schema": {
-                  "$ref": "#/components/schemas/StandardError"
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             },
@@ -600,7 +638,7 @@
             "content": {
               "*/*": {
                 "schema": {
-                  "$ref": "#/components/schemas/StandardError"
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             },
@@ -610,7 +648,7 @@
             "content": {
               "*/*": {
                 "schema": {
-                  "$ref": "#/components/schemas/StandardError"
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             },
@@ -620,7 +658,7 @@
             "content": {
               "*/*": {
                 "schema": {
-                  "$ref": "#/components/schemas/StandardError"
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             },
@@ -665,7 +703,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GetGroupResponse"
+                  "$ref": "#/components/schemas/Group"
                 }
               }
             },
@@ -675,7 +713,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/StandardError"
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             },
@@ -685,7 +723,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/StandardError"
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             },
@@ -695,7 +733,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/StandardError"
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             },
@@ -705,7 +743,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/StandardError"
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             },
@@ -715,7 +753,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/StandardError"
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             },
@@ -781,7 +819,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/StandardError"
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             },
@@ -791,7 +829,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/StandardError"
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             },
@@ -801,7 +839,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/StandardError"
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             },
@@ -811,7 +849,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/StandardError"
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             },
@@ -821,7 +859,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/StandardError"
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             },
@@ -861,6 +899,29 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "in": "query",
+            "name": "order_by",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "schema": {
+              "default": 30,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page_token",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -868,7 +929,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MembersResponse"
+                  "$ref": "#/components/schemas/ListMembersResponse"
                 }
               }
             },
@@ -878,7 +939,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/StandardError"
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             },
@@ -888,7 +949,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/StandardError"
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             },
@@ -898,7 +959,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/StandardError"
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             },
@@ -908,7 +969,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/StandardError"
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             },
@@ -918,7 +979,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/StandardError"
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             },
@@ -974,7 +1035,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MembersResponse"
+                  "$ref": "#/components/schemas/ListMembersResponse"
                 }
               }
             },
@@ -984,7 +1045,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/StandardError"
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             },
@@ -994,7 +1055,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/StandardError"
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             },
@@ -1004,7 +1065,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/StandardError"
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             },
@@ -1014,7 +1075,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/StandardError"
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             },
@@ -1024,7 +1085,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/StandardError"
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             },
@@ -1057,36 +1118,25 @@
             }
           },
           {
+            "description": "Filter users by their display name (exact or partial match depending on your logic).",
             "in": "query",
-            "name": "displayName",
+            "name": "display_name",
             "schema": {
               "type": "string"
             }
           },
           {
+            "description": "Sort results by a specific field and direction (e.g., \"displayName desc\").",
             "in": "query",
-            "name": "order",
+            "name": "order_by",
             "schema": {
-              "default": "asc",
-              "enum": [
-                "asc",
-                "desc"
-              ],
               "type": "string"
             }
           },
           {
+            "description": "The number of items to return per page.",
             "in": "query",
-            "name": "page",
-            "schema": {
-              "default": 1,
-              "minimum": 1,
-              "type": "integer"
-            }
-          },
-          {
-            "in": "query",
-            "name": "pageSize",
+            "name": "page_size",
             "schema": {
               "default": 30,
               "minimum": 1,
@@ -1094,12 +1144,10 @@
             }
           },
           {
+            "description": "The specific page number to retrieve.",
             "in": "query",
-            "name": "sortBy",
+            "name": "page_token",
             "schema": {
-              "enum": [
-                "displayName"
-              ],
               "type": "string"
             }
           }
@@ -1109,7 +1157,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ListUserResponse"
+                  "$ref": "#/components/schemas/ListUsersResponse"
                 }
               }
             },
@@ -1119,7 +1167,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/StandardError"
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             },
@@ -1129,7 +1177,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/StandardError"
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             },
@@ -1139,7 +1187,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/StandardError"
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             },
@@ -1149,7 +1197,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/StandardError"
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             },
@@ -1196,7 +1244,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GetUserResponse"
+                  "$ref": "#/components/schemas/User"
                 }
               }
             },
@@ -1206,7 +1254,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/StandardError"
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             },
@@ -1216,7 +1264,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/StandardError"
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             },
@@ -1226,7 +1274,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/StandardError"
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             },
@@ -1236,7 +1284,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/StandardError"
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             },
@@ -1246,7 +1294,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/StandardError"
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             },

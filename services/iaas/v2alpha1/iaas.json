@@ -9,6 +9,15 @@
           "type": "string"
         }
       },
+      "v1ImageID": {
+        "description": "The identifier (ID) of a STACKIT Image.",
+        "in": "path",
+        "name": "imageId",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/UUID"
+        }
+      },
       "v1LabelSelector": {
         "description": "Filter resources by labels.",
         "in": "query",
@@ -742,6 +751,51 @@
         "pattern": "^(([0-9a-fA-F]{1,4}:){7,7}[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,7}:|([0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,5}(:[0-9a-fA-F]{1,4}){1,2}|([0-9a-fA-F]{1,4}:){1,4}(:[0-9a-fA-F]{1,4}){1,3}|([0-9a-fA-F]{1,4}:){1,3}(:[0-9a-fA-F]{1,4}){1,4}|([0-9a-fA-F]{1,4}:){1,2}(:[0-9a-fA-F]{1,4}){1,5}|[0-9a-fA-F]{1,4}:((:[0-9a-fA-F]{1,4}){1,6})|:((:[0-9a-fA-F]{1,4}){1,7}|:)|fe80:(:[0-9a-fA-F]{0,4}){0,4}%[0-9a-zA-Z]{1,}|::(ffff(:0{1,4}){0,1}:){0,1}((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])|([0-9a-fA-F]{1,4}:){1,4}:((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9]))(\\/((1(1[0-9]|2[0-8]))|([0-9][0-9])|([0-9])))?$",
         "type": "string"
       },
+      "CreateImageCompletePayload": {
+        "description": "Image create complete.",
+        "properties": {
+          "parts": {
+            "description": "URLs to use for each multipart upload.",
+            "items": {
+              "$ref": "#/components/schemas/UploadPart"
+            },
+            "type": "array",
+            "x-stackit-logging": true
+          }
+        },
+        "required": [
+          "parts"
+        ],
+        "type": "object"
+      },
+      "CreateImageImportRequestPayload": {
+        "description": "Image Import request.",
+        "discriminator": {
+          "mapping": {
+            "MULTIPART": "#/components/schemas/ImageMultipartUpload"
+          },
+          "propertyName": "mode"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/ImageMultipartUpload"
+          }
+        ],
+        "properties": {
+          "mode": {
+            "description": "Possible values: `MULTIPART`.",
+            "type": "string",
+            "x-extensible-enum": [
+              "MULTIPART"
+            ],
+            "x-stackit-logging": true
+          }
+        },
+        "required": [
+          "mode"
+        ],
+        "type": "object"
+      },
       "CreateNetworkIPv4": {
         "description": "The create request for an IPv4 network.",
         "oneOf": [
@@ -1089,6 +1143,38 @@
         "example": "2001:db8:0:8d3:0:8a2e:70:7344",
         "pattern": "^\\s*((([0-9a-f]{1,4}:){7}([0-9a-f]{1,4}|:))|(([0-9a-f]{1,4}:){6}(:[0-9a-f]{1,4}|((25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)(\\.(25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)){3})|:))|(([0-9a-f]{1,4}:){5}(((:[0-9a-f]{1,4}){1,2})|:((25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)(\\.(25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)){3})|:))|(([0-9a-f]{1,4}:){4}(((:[0-9a-f]{1,4}){1,3})|((:[0-9a-f]{1,4})?:((25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)(\\.(25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)){3}))|:))|(([0-9a-f]{1,4}:){3}(((:[0-9a-f]{1,4}){1,4})|((:[0-9a-f]{1,4}){0,2}:((25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)(\\.(25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)){3}))|:))|(([0-9a-f]{1,4}:){2}(((:[0-9a-f]{1,4}){1,5})|((:[0-9a-f]{1,4}){0,3}:((25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)(\\.(25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)){3}))|:))|(([0-9a-f]{1,4}:){1}(((:[0-9a-f]{1,4}){1,6})|((:[0-9a-f]{1,4}){0,4}:((25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)(\\.(25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)){3}))|:))|(:(((:[0-9a-f]{1,4}){1,7})|((:[0-9a-f]{1,4}){0,5}:((25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)(\\.(25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)){3}))|:)))(%.+)?\\s*$",
         "type": "string"
+      },
+      "ImageMultipartUpload": {
+        "description": "Image multipart upload.",
+        "properties": {
+          "mode": {
+            "description": "Import mode.",
+            "enum": [
+              "MULTIPART"
+            ],
+            "type": "string",
+            "x-stackit-logging": true
+          },
+          "parts": {
+            "description": "Amount of presigned urls to generate. A part cannot exceed 5GB.",
+            "maximum": 10000,
+            "minimum": 1,
+            "type": "integer",
+            "x-stackit-logging": true
+          },
+          "sizeBytes": {
+            "description": "Size of Image in Bytes.",
+            "format": "int64",
+            "minimum": 5242880,
+            "type": "integer",
+            "x-stackit-logging": true
+          }
+        },
+        "required": [
+          "mode",
+          "sizeBytes"
+        ],
+        "type": "object"
       },
       "Labels": {
         "description": "Object that represents the labels as key-value pairs of a resource.\nKey constraints: - May contain an optional domain prefix separated by a slash (`/`). - Domain prefix must be less than or equal to 250 characters. - Domain prefix must ba a valid DNS subdomain containing only lowercase alphanumerics (`[a-z0-9]`) and dashes (`-`), separated by dots (`.`). - Length (excluding the domain prefix) must be between 1 and 63 characters. - Must begin and end with an alphanumerical character (`[a-z0-9A-Z]`). - May contain dashes (`-`), underscores (`_`), dots (`.`), and alphanumerics in between. - Keys starting with the prefix `stackit-` or having a domain prefix of `stackit.cloud` (including its subdomains, e.g., `*.stackit.cloud/`) are reserved for system use.\nValue constraints: - Must be less than or equal to 63 characters long (can be empty). - If not empty it must begin and end with an alphanumeric character (`[a-z0-9A-Z]`). - May contain dashes (`-`), underscores (`_`), dots (`.`), and alphanumerics in between.\nA resource can have a maximum of 64 labels. Reserved labels are excluded from this count. Providing a `null` value for a key will remove that key.",
@@ -1522,6 +1608,30 @@
             "$ref": "#/components/schemas/GenericName"
           }
         },
+        "type": "object"
+      },
+      "PrefixEntries": {
+        "description": "Object containing all CIDR entries of a prefix list.",
+        "properties": {
+          "entries": {
+            "description": "List of CIDR blocks in the prefix list.",
+            "example": [
+              "192.168.0.0/24",
+              "2001:db8::/32"
+            ],
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/CIDR"
+                }
+              ]
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "entries"
+        ],
         "type": "object"
       },
       "PrefixList": {
@@ -2116,6 +2226,53 @@
         "format": "date-time",
         "type": "string"
       },
+      "UploadPart": {
+        "description": "Part of a multipart upload.",
+        "properties": {
+          "etag": {
+            "description": "Etag returned from upload request.",
+            "type": "string",
+            "x-stackit-logging": true
+          },
+          "hash": {
+            "description": "SHA256 checksum of the part in base64.",
+            "type": "string",
+            "x-stackit-logging": true
+          },
+          "partNumber": {
+            "maximum": 10000,
+            "minimum": 1,
+            "type": "integer",
+            "x-stackit-logging": true
+          }
+        },
+        "required": [
+          "partNumber",
+          "etag",
+          "hash"
+        ],
+        "type": "object"
+      },
+      "UploadPartResponse": {
+        "description": "Urls for a multipart upload.",
+        "properties": {
+          "partNumber": {
+            "description": "Number of the part.",
+            "maximum": 10000,
+            "minimum": 1,
+            "readOnly": true,
+            "type": "integer",
+            "x-stackit-logging": true
+          },
+          "url": {
+            "description": "Url for uploading the part.",
+            "readOnly": true,
+            "type": "string",
+            "x-stackit-logging": false
+          }
+        },
+        "type": "object"
+      },
       "VPC": {
         "description": "Object that represents a VPC. Filterable Fields: `name`.",
         "properties": {
@@ -2519,6 +2676,66 @@
           "$ref": "#/components/schemas/VPC"
         },
         "type": "array"
+      },
+      "v2ImageImportMultipartResponse": {
+        "description": "Response if multipart upload is requested.",
+        "properties": {
+          "mode": {
+            "description": "The selected import mode.",
+            "enum": [
+              "MULTIPART"
+            ],
+            "type": "string",
+            "x-stackit-logging": true
+          },
+          "partSizeBytes": {
+            "description": "The calculated part size in bytes.",
+            "format": "int64",
+            "type": "integer",
+            "x-stackit-logging": true
+          },
+          "parts": {
+            "items": {
+              "$ref": "#/components/schemas/UploadPartResponse"
+            },
+            "type": "array",
+            "x-stackit-logging": true
+          }
+        },
+        "required": [
+          "mode",
+          "partSizeBytes",
+          "parts"
+        ],
+        "type": "object"
+      },
+      "v2ImageImportResponse": {
+        "description": "Response for Image Import.",
+        "discriminator": {
+          "mapping": {
+            "MULTIPART": "#/components/schemas/v2ImageImportMultipartResponse"
+          },
+          "propertyName": "mode"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/v2ImageImportMultipartResponse"
+          }
+        ],
+        "properties": {
+          "mode": {
+            "description": "Response for Image Import.\nPossible values: `MULTIPART`.",
+            "type": "string",
+            "x-extensible-enum": [
+              "MULTIPART"
+            ],
+            "x-stackit-logging": true
+          }
+        },
+        "required": [
+          "mode"
+        ],
+        "type": "object"
       },
       "v2RouteDestinationType": {
         "description": "Possible values: `cidrv4`, `cidrv6`, `prefixlist`.",
@@ -3191,6 +3408,180 @@
         }
       }
     },
+    "/v2alpha1/projects/{projectId}/regions/{region}/images/{imageId}/complete": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/v1ProjectID"
+        },
+        {
+          "$ref": "#/components/parameters/v1Region"
+        },
+        {
+          "$ref": "#/components/parameters/v1ImageID"
+        }
+      ],
+      "post": {
+        "description": "Notifies the API that a multipart Image Upload is complete.",
+        "operationId": "CreateImageComplete",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "examples": {
+                "minimumParams": {
+                  "value": {
+                    "parts": [
+                      {
+                        "etag": "etag-from-s3-response-header-1",
+                        "hash": "sha256-hash-from-part-1-in-base64",
+                        "partNumber": 1
+                      },
+                      {
+                        "etag": "etag-from-s3-response-header-2",
+                        "hash": "sha256-hash-from-part-2-in-base64",
+                        "partNumber": 2
+                      }
+                    ]
+                  }
+                }
+              },
+              "schema": {
+                "$ref": "#/components/schemas/CreateImageCompletePayload"
+              }
+            }
+          },
+          "description": "Complete image creation.",
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Completed multipart Image upload."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "summary": "Complete Multipart Image Upload.",
+        "x-stackit-authorization": {
+          "actions": [
+            "iaas.image.create"
+          ],
+          "resource-id": "projectId",
+          "resource-id-type": "dynamic",
+          "resource-type": "project"
+        }
+      }
+    },
+    "/v2alpha1/projects/{projectId}/regions/{region}/images/{imageId}/import": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/v1ProjectID"
+        },
+        {
+          "$ref": "#/components/parameters/v1Region"
+        },
+        {
+          "$ref": "#/components/parameters/v1ImageID"
+        }
+      ],
+      "post": {
+        "description": "Creates an Image data import based on the requested mode. Supports: [multipart].",
+        "operationId": "CreateImageImportRequest",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "examples": {
+                "multipartAllParams": {
+                  "summary": "Multipart upload initialization with all parameters.",
+                  "value": {
+                    "mode": "MULTIPART",
+                    "parts": 150,
+                    "sizeBytes": 13372342
+                  }
+                },
+                "multipartSize": {
+                  "summary": "Multipart upload initialization with automatic part size.",
+                  "value": {
+                    "mode": "MULTIPART",
+                    "sizeBytes": 13372342
+                  }
+                }
+              },
+              "schema": {
+                "$ref": "#/components/schemas/CreateImageImportRequestPayload"
+              }
+            }
+          },
+          "description": "Set Image import mode.",
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "multipart": {
+                    "summary": "Multipart upload mode.",
+                    "value": {
+                      "mode": "multipart",
+                      "parts": [
+                        {
+                          "partNumber": 1,
+                          "url": "https://image-upload../.."
+                        },
+                        {
+                          "partNumber": 2,
+                          "url": "https://image-upload../.."
+                        }
+                      ]
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/v2ImageImportResponse"
+                }
+              }
+            },
+            "description": "Image Import mode created."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "summary": "Create Image data import mode.",
+        "x-stackit-authorization": {
+          "actions": [
+            "iaas.image.create"
+          ],
+          "resource-id": "projectId",
+          "resource-id-type": "dynamic",
+          "resource-type": "project"
+        }
+      }
+    },
     "/v2alpha1/projects/{projectId}/regions/{region}/networks": {
       "get": {
         "description": "Get a list of all networks inside a project.",
@@ -3531,6 +3922,59 @@
         "x-stackit-authorization": {
           "actions": [
             "iaas.prefix-list.get"
+          ],
+          "resource-id": "projectId",
+          "resource-id-type": "dynamic",
+          "resource-type": "project"
+        }
+      },
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/v1ProjectID"
+        },
+        {
+          "$ref": "#/components/parameters/v1Region"
+        },
+        {
+          "$ref": "#/components/parameters/v2PrefixListID"
+        }
+      ]
+    },
+    "/v2alpha1/projects/{projectId}/regions/{region}/prefix-lists/{prefixListId}/entries": {
+      "get": {
+        "description": "Get the list of all CIDR entries in a prefix list.",
+        "operationId": "GetPrefixListEntries",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrefixEntries"
+                }
+              }
+            },
+            "description": "Get prefix list entries was successful."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "summary": "Get prefix list entries.",
+        "x-stackit-authorization": {
+          "actions": [
+            "iaas.prefix-list.entry.list"
           ],
           "resource-id": "projectId",
           "resource-id-type": "dynamic",

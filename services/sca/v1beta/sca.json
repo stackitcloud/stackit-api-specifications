@@ -568,6 +568,11 @@
             "example": "nginxinc/nginx-unprivileged",
             "type": "string"
           },
+          "isImagePrivate": {
+            "description": "Indicate if the image is stored in private registry.",
+            "example": false,
+            "type": "boolean"
+          },
           "memory": {
             "description": "Memory limit for the container.",
             "example": 1024,
@@ -1381,6 +1386,92 @@
       }
     },
     "/v1beta/projects/{projectId}/regions/{region}/environments/{environmentId}": {
+      "delete": {
+        "operationId": "DeleteEnvironment",
+        "parameters": [
+          {
+            "description": "Project to delete the environment from.",
+            "in": "path",
+            "name": "projectId",
+            "required": true,
+            "schema": {
+              "pattern": "[^/]+",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Region to delete the environment",
+            "in": "path",
+            "name": "region",
+            "required": true,
+            "schema": {
+              "pattern": "[^/]+",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Environment identifier, for example: default.",
+            "in": "path",
+            "name": "environmentId",
+            "required": true,
+            "schema": {
+              "pattern": "[^/]+",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Environment"
+                }
+              }
+            },
+            "description": "A successful response."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized. Authentication token is missing or invalid."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found. Environment not found."
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Request failed. Check the request and retry operation."
+          }
+        },
+        "summary": "Deletes an environment by resource name.",
+        "x-stackit-authorization": {
+          "actions": [
+            "sca.environment.delete"
+          ],
+          "resource-id": "projectId",
+          "resource-id-type": "dynamic",
+          "resource-type": "project"
+        }
+      },
       "get": {
         "operationId": "GetEnvironment",
         "parameters": [

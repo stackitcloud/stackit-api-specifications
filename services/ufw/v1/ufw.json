@@ -258,6 +258,9 @@
             "example": "IPv4",
             "type": "string"
           },
+          "icmpParameters": {
+            "$ref": "#/components/schemas/ICMPParameters"
+          },
           "instanceId": {
             "description": "The ID of the product, similar to a project ID.",
             "example": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
@@ -313,8 +316,7 @@
         "required": [
           "product",
           "instanceId",
-          "type",
-          "sourceIP"
+          "type"
         ],
         "type": "object"
       },
@@ -348,6 +350,30 @@
             "type": "string"
           }
         },
+        "type": "object"
+      },
+      "ICMPParameters": {
+        "description": "Object that represents ICMP parameters.",
+        "properties": {
+          "code": {
+            "description": "ICMP code (0-255).",
+            "example": 0,
+            "maximum": 255,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "type": {
+            "description": "ICMP type (0-255).",
+            "example": 8,
+            "maximum": 255,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "code",
+          "type"
+        ],
         "type": "object"
       },
       "ListContainersResponse": {
@@ -459,6 +485,9 @@
           "etherType": {
             "type": "string"
           },
+          "icmpParameters": {
+            "$ref": "#/components/schemas/ICMPParameters"
+          },
           "instanceId": {
             "type": "string"
           },
@@ -545,6 +574,11 @@
       "UpdateRulePayload": {
         "description": "The request body for updating a security rule.",
         "properties": {
+          "description": {
+            "description": "A description for the rule.",
+            "example": "Allow HTTP traffic",
+            "type": "string"
+          },
           "direction": {
             "description": "The direction of the traffic, typically \"ingress\" or \"egress\".",
             "example": "ingress",
@@ -555,6 +589,9 @@
             "example": "IPv4",
             "type": "string"
           },
+          "icmpParameters": {
+            "$ref": "#/components/schemas/ICMPParameters"
+          },
           "portRange": {
             "description": "The Port range to which the rule applies.",
             "example": "8080-8090",
@@ -563,6 +600,11 @@
           "protocol": {
             "description": "The network protocol (e.g., \"TCP\", \"UDP\", \"ICMP\").",
             "example": "TCP",
+            "type": "string"
+          },
+          "remoteSecurityGroupId": {
+            "description": "The ID of the remote security group.",
+            "example": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
             "type": "string"
           },
           "securityGroupId": {
@@ -576,9 +618,6 @@
             "type": "string"
           }
         },
-        "required": [
-          "sourceIP"
-        ],
         "type": "object"
       },
       "UpdateRuleResponse": {

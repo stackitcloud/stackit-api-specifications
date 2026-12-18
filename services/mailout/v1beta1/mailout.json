@@ -20,7 +20,7 @@
         }
       },
       "MetricsEndTime": {
-        "description": "The end time for a metrics timespan (RFC 3339). Must not be before startTime (returns HTTP 400 if startTime \u003e endTime). When specified with a timespan (e.g. day, week), the query interval spans backward by that duration ending at endTime. If timespan is 'all' or omitted, queries all history up to endTime.",
+        "description": "The end time for a metrics timespan (RFC 3339, exclusive). Must not be before startTime (returns HTTP 400 if startTime \u003e endTime). When specified with a timespan (e.g. day, week), the query interval spans backward by that duration ending at endTime. If timespan is 'all' or omitted, queries all history up to endTime.",
         "in": "query",
         "name": "endTime",
         "schema": {
@@ -60,7 +60,12 @@
         "name": "regionId",
         "required": true,
         "schema": {
-          "$ref": "#/components/schemas/RegionId"
+          "enum": [
+            "eu01",
+            "eu02"
+          ],
+          "type": "string",
+          "x-go-type": "string"
         }
       },
       "SendingDomainId": {
@@ -298,6 +303,22 @@
         },
         "type": "object"
       },
+      "DomainValidation": {
+        "properties": {
+          "lastValidationTime": {
+            "description": "The timestamp of the last validation",
+            "format": "date-time",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/DomainValidationStatus"
+          },
+          "validationReport": {
+            "$ref": "#/components/schemas/DomainValidationReport"
+          }
+        },
+        "type": "object"
+      },
       "DomainValidationReport": {
         "properties": {
           "dkim": {
@@ -318,7 +339,7 @@
         },
         "type": "object"
       },
-      "DomainValidationState": {
+      "DomainValidationStatus": {
         "description": "The current validation status of the sending domain",
         "enum": [
           "ValidationSucceeded",
@@ -327,22 +348,6 @@
           "RecordsNotReady"
         ],
         "type": "string"
-      },
-      "DomainValidationStatus": {
-        "properties": {
-          "lastValidationTime": {
-            "description": "The timestamp of the last validation",
-            "format": "date-time",
-            "type": "string"
-          },
-          "status": {
-            "$ref": "#/components/schemas/DomainValidationState"
-          },
-          "validationReport": {
-            "$ref": "#/components/schemas/DomainValidationReport"
-          }
-        },
-        "type": "object"
       },
       "ErrorResponse": {
         "properties": {
@@ -369,6 +374,75 @@
             "$ref": "#/components/schemas/AuthorizedSender"
           }
         ]
+      },
+      "GetMetricsResponse": {
+        "properties": {
+          "acceptedEmails": {
+            "description": "Number of accepted e-mails",
+            "example": 456789,
+            "format": "int64",
+            "type": "integer"
+          },
+          "bounceRatePercent": {
+            "description": "Bounce rate as a percentage, or \"-\" if deliveredEmails is 0",
+            "example": "1.90%",
+            "type": "string"
+          },
+          "complaints": {
+            "description": "Number of spam complaints reported via feedback loops",
+            "example": 12,
+            "format": "int64",
+            "type": "integer"
+          },
+          "deliveredEmails": {
+            "description": "Number of delivered e-mails",
+            "example": 448234,
+            "format": "int64",
+            "type": "integer"
+          },
+          "deliveryRatePercent": {
+            "description": "Delivery rate as a percentage, or \"-\" if acceptedEmails is 0",
+            "example": "98.10%",
+            "type": "string"
+          },
+          "expiredEmails": {
+            "description": "Number of e-mails that expired without being delivered",
+            "example": 85,
+            "format": "int64",
+            "type": "integer"
+          },
+          "hardBounces": {
+            "description": "Number of hard bounces",
+            "example": 2345,
+            "format": "int64",
+            "type": "integer"
+          },
+          "rejectedEmails": {
+            "description": "Number of e-mails rejected on reception",
+            "example": 120,
+            "format": "int64",
+            "type": "integer"
+          },
+          "softBounces": {
+            "deprecated": true,
+            "description": "Deprecated. Always 0 for sending domain metrics. Will be removed in a future version.",
+            "example": 0,
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "acceptedEmails",
+          "deliveredEmails",
+          "deliveryRatePercent",
+          "hardBounces",
+          "softBounces",
+          "bounceRatePercent",
+          "rejectedEmails",
+          "expiredEmails",
+          "complaints"
+        ],
+        "type": "object"
       },
       "GetSendingDomainResponse": {
         "allOf": [
@@ -538,53 +612,6 @@
         "example": "Delivered",
         "type": "string"
       },
-      "MetricsResponse": {
-        "properties": {
-          "acceptedEmails": {
-            "description": "Number of accepted e-mails",
-            "example": 456789,
-            "format": "int64",
-            "type": "integer"
-          },
-          "bounceRatePercent": {
-            "description": "Bounce rate as a percentage, or \"-\" if deliveredEmails is 0",
-            "example": "1.90%",
-            "type": "string"
-          },
-          "deliveredEmails": {
-            "description": "Number of delivered e-mails",
-            "example": 448234,
-            "format": "int64",
-            "type": "integer"
-          },
-          "deliveryRatePercent": {
-            "description": "Delivery rate as a percentage, or \"-\" if acceptedEmails is 0",
-            "example": "98.10%",
-            "type": "string"
-          },
-          "hardBounces": {
-            "description": "Number of hard bounces",
-            "example": 2345,
-            "format": "int64",
-            "type": "integer"
-          },
-          "softBounces": {
-            "description": "Number of soft bounces",
-            "example": 6210,
-            "format": "int64",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "acceptedEmails",
-          "deliveredEmails",
-          "deliveryRatePercent",
-          "hardBounces",
-          "softBounces",
-          "bounceRatePercent"
-        ],
-        "type": "object"
-      },
       "MetricsTimespan": {
         "enum": [
           "day",
@@ -595,13 +622,6 @@
       },
       "ProjectId": {
         "format": "uuid",
-        "type": "string"
-      },
-      "RegionId": {
-        "enum": [
-          "eu01",
-          "eu02"
-        ],
         "type": "string"
       },
       "SendingDomain": {
@@ -647,7 +667,7 @@
             "$ref": "#/components/schemas/DNSRecords"
           },
           "domainValidationStatus": {
-            "$ref": "#/components/schemas/DomainValidationStatus"
+            "$ref": "#/components/schemas/DomainValidation"
           },
           "region": {
             "description": "Region of this sending domain config (e.g. eu01)",
@@ -1257,7 +1277,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MetricsResponse"
+                  "$ref": "#/components/schemas/GetMetricsResponse"
                 }
               }
             },

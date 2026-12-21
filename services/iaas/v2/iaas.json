@@ -349,7 +349,15 @@
             }
           }
         },
-        "description": "A conflict has occurred."
+        "description": "A conflict has occurred.",
+        "headers": {
+          "Retry-After": {
+            "description": "Delay in seconds to wait before retrying.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        }
       },
       "Forbidden": {
         "content": {
@@ -2045,6 +2053,9 @@
           },
           "msg": {
             "$ref": "#/components/schemas/errorMessage"
+          },
+          "retryAfter": {
+            "$ref": "#/components/schemas/RetryAfter"
           }
         },
         "required": [
@@ -3276,6 +3287,13 @@
         ],
         "type": "object"
       },
+      "NullableDescription": {
+        "description": "Description Object. Allows string up to 255 Characters. If 'null' or an empty string is sent, the description will be removed.",
+        "example": "cool description dude. Wanna play some Snakeybus?",
+        "maxLength": 255,
+        "nullable": true,
+        "type": "string"
+      },
       "PartialUpdateNetworkAreaPayload": {
         "description": "Object that represents the network area update request.",
         "properties": {
@@ -3294,7 +3312,7 @@
         "description": "Object that represents the request body for a network update.",
         "properties": {
           "description": {
-            "$ref": "#/components/schemas/Description"
+            "$ref": "#/components/schemas/NullableDescription"
           },
           "dhcp": {
             "$ref": "#/components/schemas/DHCP"
@@ -4009,6 +4027,12 @@
       "ResourceState": {
         "description": "The state of a resource object.\nPossible values: `CREATING`, `CREATED`, `DELETING`, `DELETED`, `FAILED`, `UPDATED`, `UPDATING`.",
         "example": "CREATING",
+        "type": "string"
+      },
+      "RetryAfter": {
+        "description": "Date-time when the request can be retried.",
+        "example": "2026-12-02T07:26:05Z",
+        "format": "date-time",
         "type": "string"
       },
       "Route": {
@@ -5582,9 +5606,7 @@
         "example": {
           "description": "Performance Class 6 - 5000 IOPS; 200MB throughput.",
           "iops": 5000,
-          "labels": {
-            "vendor_name": "NetApp"
-          },
+          "labels": {},
           "name": "storage_premium_perf6",
           "throughput": 200
         },
@@ -8864,6 +8886,9 @@
         "parameters": [
           {
             "$ref": "#/components/parameters/v1LabelSelector"
+          },
+          {
+            "$ref": "#/components/parameters/v1FieldFilter"
           }
         ],
         "responses": {

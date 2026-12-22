@@ -809,6 +809,16 @@
         ],
         "type": "object"
       },
+      "PatchAclsPayload": {
+        "description": "A list of CIDR network addresses that are allowed to access the instance.",
+        "items": {
+          "example": "1.2.3.4/1",
+          "format": "cidr",
+          "type": "string"
+        },
+        "maxItems": 50,
+        "type": "array"
+      },
       "PatchAuthenticationPayload": {
         "description": "Properties to patch on an authentication. All fields are optional.",
         "properties": {
@@ -1006,7 +1016,12 @@
           },
           "status": {
             "description": "The current status of the runner.",
-            "example": "Ready",
+            "enum": [
+              "Reconciling",
+              "Active",
+              "Error"
+            ],
+            "example": "Active",
             "type": "string"
           }
         },
@@ -1684,6 +1699,157 @@
         "x-stackit-authorization": {
           "actions": [
             "git.instance.update"
+          ],
+          "resource-id": "projectId",
+          "resource-id-type": "dynamic",
+          "resource-type": "project"
+        }
+      }
+    },
+    "/v1beta/projects/{projectId}/instances/{instanceId}/acls": {
+      "get": {
+        "description": "Retrieves the access control list rules of a STACKIT Git instance.",
+        "operationId": "GetAcls",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Acl"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundErrorResponse"
+                }
+              }
+            },
+            "description": "Instance not found."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorResponse"
+                }
+              }
+            },
+            "description": "Internal server error."
+          }
+        },
+        "summary": "Get Instance ACLs.",
+        "x-stackit-authorization": {
+          "actions": [
+            "git.instance.acl.list"
+          ],
+          "resource-id": "projectId",
+          "resource-id-type": "dynamic",
+          "resource-type": "project"
+        }
+      },
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ProjectId"
+        },
+        {
+          "$ref": "#/components/parameters/InstanceId"
+        }
+      ],
+      "patch": {
+        "description": "Patches the ACL rules of a STACKIT Git instance.\n",
+        "operationId": "PatchAcls",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchAclsPayload"
+              }
+            }
+          },
+          "description": "Instance ACL configuration data.",
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Acl"
+                }
+              }
+            },
+            "description": "Instance ACLs were updated."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundErrorResponse"
+                }
+              }
+            },
+            "description": "Instance not found."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalServerErrorResponse"
+                }
+              }
+            },
+            "description": "Internal server error."
+          }
+        },
+        "summary": "Patch Instance ACLs.",
+        "x-stackit-authorization": {
+          "actions": [
+            "git.instance.acl.update"
           ],
           "resource-id": "projectId",
           "resource-id-type": "dynamic",

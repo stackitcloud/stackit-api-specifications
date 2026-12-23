@@ -468,6 +468,19 @@
       },
       "CreateUserPayload": {
         "properties": {
+          "authTypes": {
+            "default": [
+              "PASSWORD"
+            ],
+            "description": "The authentication types to enable for the new user. Defaults to password-only ('PASSWORD') if omitted. Currently only one authentication type can be active at a time -- 'PASSWORD' and 'WORKLOAD_IDENTITY' together in the same array are rejected.",
+            "items": {
+              "$ref": "#/components/schemas/user.authType"
+            },
+            "type": "array",
+            "x-oapi-codegen-extra-tags": {
+              "validate": "omitempty,unique,user_auth_types"
+            }
+          },
           "name": {
             "$ref": "#/components/schemas/user.name"
           },
@@ -484,6 +497,21 @@
             "x-oapi-codegen-extra-tags": {
               "validate": "required,unique_user_role"
             }
+          },
+          "workloadIdentityParams": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/user.workloadIdentityParams"
+              }
+            ],
+            "description": "Parameters for the 'WORKLOAD_IDENTITY' authentication type. Required if 'authTypes' contains 'WORKLOAD_IDENTITY'.",
+            "nullable": true,
+            "x-go-type": "nullable.Nullable[UserWorkloadIdentityParams]",
+            "x-go-type-import": {
+              "path": "github.com/oapi-codegen/nullable"
+            },
+            "x-go-type-skip-optional-pointer": true,
+            "x-omitempty": true
           }
         },
         "required": [
@@ -493,6 +521,16 @@
       },
       "CreateUserResponse": {
         "properties": {
+          "authTypes": {
+            "description": "The authentication types currently enabled for the user. Currently always contains exactly one value.",
+            "example": [
+              "WORKLOAD_IDENTITY"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/user.authType"
+            },
+            "type": "array"
+          },
           "id": {
             "$ref": "#/components/schemas/user.id"
           },
@@ -504,6 +542,9 @@
           },
           "state": {
             "$ref": "#/components/schemas/user.state"
+          },
+          "workloadIdentityParams": {
+            "$ref": "#/components/schemas/user.workloadIdentityParams"
           }
         },
         "required": [
@@ -627,6 +668,16 @@
       },
       "GetUserResponse": {
         "properties": {
+          "authTypes": {
+            "description": "The authentication types currently enabled for the user. Currently always contains exactly one value.",
+            "example": [
+              "WORKLOAD_IDENTITY"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/user.authType"
+            },
+            "type": "array"
+          },
           "id": {
             "$ref": "#/components/schemas/user.id"
           },
@@ -646,6 +697,9 @@
           },
           "state": {
             "$ref": "#/components/schemas/user.state"
+          },
+          "workloadIdentityParams": {
+            "$ref": "#/components/schemas/user.workloadIdentityParams"
           }
         },
         "required": [
@@ -996,6 +1050,16 @@
       },
       "PartialUpdateUserPayload": {
         "properties": {
+          "authTypes": {
+            "description": "Replaces the user's authentication types without merging. Omitting this field leaves the existing authentication types unchanged. An explicit empty array is rejected -- authTypes must always resolve to at least one value. Currently only one authentication type can be active at a time -- 'PASSWORD' and 'WORKLOAD_IDENTITY' together in the same array are rejected.",
+            "items": {
+              "$ref": "#/components/schemas/user.authType"
+            },
+            "type": "array",
+            "x-oapi-codegen-extra-tags": {
+              "validate": "omitempty,unique,user_auth_types"
+            }
+          },
           "name": {
             "$ref": "#/components/schemas/user.name.opt"
           },
@@ -1008,6 +1072,21 @@
             "x-oapi-codegen-extra-tags": {
               "validate": "omitempty,unique_user_role"
             }
+          },
+          "workloadIdentityParams": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/user.workloadIdentityParams"
+              }
+            ],
+            "description": "Parameters for the 'WORKLOAD_IDENTITY' authentication type. Required if 'authTypes' contains 'WORKLOAD_IDENTITY', unless the user already has an SA mapping (see the request body description for the full omit/current-state fallback rules).",
+            "nullable": true,
+            "x-go-type": "nullable.Nullable[UserWorkloadIdentityParams]",
+            "x-go-type-import": {
+              "path": "github.com/oapi-codegen/nullable"
+            },
+            "x-go-type-skip-optional-pointer": true,
+            "x-omitempty": true
           }
         },
         "type": "object"
@@ -1130,6 +1209,19 @@
       },
       "UpdateUserPayload": {
         "properties": {
+          "authTypes": {
+            "default": [
+              "PASSWORD"
+            ],
+            "description": "The authentication types to enable for the user. Defaults to password-only ('PASSWORD') if omitted. Currently only one authentication type can be active at a time -- 'PASSWORD' and 'WORKLOAD_IDENTITY' together in the same array are rejected.",
+            "items": {
+              "$ref": "#/components/schemas/user.authType"
+            },
+            "type": "array",
+            "x-oapi-codegen-extra-tags": {
+              "validate": "omitempty,unique,user_auth_types"
+            }
+          },
           "name": {
             "$ref": "#/components/schemas/user.name"
           },
@@ -1142,6 +1234,21 @@
             "x-oapi-codegen-extra-tags": {
               "validate": "omitempty,unique_user_role"
             }
+          },
+          "workloadIdentityParams": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/user.workloadIdentityParams"
+              }
+            ],
+            "description": "Parameters for the 'WORKLOAD_IDENTITY' authentication type. Required if 'authTypes' contains 'WORKLOAD_IDENTITY'.",
+            "nullable": true,
+            "x-go-type": "nullable.Nullable[UserWorkloadIdentityParams]",
+            "x-go-type-import": {
+              "path": "github.com/oapi-codegen/nullable"
+            },
+            "x-go-type-skip-optional-pointer": true,
+            "x-omitempty": true
           }
         },
         "required": [
@@ -1834,6 +1941,15 @@
         "example": "2023-12-19T13:18:45.52Z",
         "type": "string"
       },
+      "user.authType": {
+        "description": "An authentication type available for the user to connect to the instance.",
+        "enum": [
+          "PASSWORD",
+          "WORKLOAD_IDENTITY"
+        ],
+        "example": "PASSWORD",
+        "type": "string"
+      },
       "user.id": {
         "description": "The ID of the user.",
         "example": 1,
@@ -1862,6 +1978,11 @@
         "minLength": 1,
         "type": "string"
       },
+      "user.serviceAccount": {
+        "description": "The email of a STACKIT service account that is allowed to authenticate as this user via Workload Identity Federation. The service account must belong to the same organization as the instance.",
+        "example": "my-app-8c3yugry@sa.stackit.cloud",
+        "type": "string"
+      },
       "user.sort": {
         "enum": [
           "id.asc",
@@ -1877,6 +1998,27 @@
         "description": "The current state of the user.",
         "example": "PROCESSED",
         "type": "string"
+      },
+      "user.workloadIdentityParams": {
+        "description": "Parameters for the 'WORKLOAD_IDENTITY' authentication type. Required if 'authTypes' contains 'WORKLOAD_IDENTITY'.\n\n⚠️ **Note:** This feature is only enabled for allowlisted projects/organizations. Supplying this object is only permitted for enabled accounts. If your account does not have access, the request will be rejected.\n",
+        "nullable": true,
+        "properties": {
+          "serviceAccounts": {
+            "description": "The STACKIT service accounts (referenced by email) that are allowed to authenticate as this user. A service account that is listed more than once is stored once.",
+            "items": {
+              "$ref": "#/components/schemas/user.serviceAccount"
+            },
+            "minItems": 1,
+            "type": "array",
+            "x-oapi-codegen-extra-tags": {
+              "validate": "required,min=1,unique"
+            }
+          }
+        },
+        "required": [
+          "serviceAccounts"
+        ],
+        "type": "object"
       },
       "version": {
         "description": "The version of the postgres instance and more details.",
@@ -5419,7 +5561,7 @@
               }
             }
           },
-          "description": "The Request body containing the new information for the user. If empty request body is send via patch, then login and createdb roles are removed from user."
+          "description": "The Request body containing the new information for the user. If empty request body is send via patch, then login and createdb roles are removed from user. 'authTypes' replaces the previous list without merging; omitting it leaves the existing authentication types unchanged. An explicit empty array is always rejected -- 'authTypes' must resolve to at least one value. 'WORKLOAD_IDENTITY' in 'authTypes' and a non-empty SA mapping in 'workloadIdentityParams' must always stay in lockstep: whichever of the two fields this request omits falls back to the user's current state, e.g. sending a new 'workloadIdentityParams' while omitting 'authTypes' is accepted only if 'WORKLOAD_IDENTITY' is already active (this is how the bound Service Account is swapped), and dropping 'WORKLOAD_IDENTITY' from 'authTypes' while omitting 'workloadIdentityParams' is accepted only if no SA mapping currently exists to leave orphaned. Sending both fields explicitly in the same request always overrides this fallback: 'workloadIdentityParams: null' is rejected if 'authTypes' still contains, or -- when omitted -- currently contains, 'WORKLOAD_IDENTITY'. Currently only one authentication type can be active at a time -- 'PASSWORD' and 'WORKLOAD_IDENTITY' together in the same array are rejected. Also, when updating a user with 'WORKLOAD_IDENTITY' as authType to 'PASSWORD' - api will return a 202 (no password string). A reset user request is required (after a successful user update) to get a user password string."
         },
         "responses": {
           "202": {
@@ -5591,7 +5733,7 @@
               }
             }
           },
-          "description": "The Request body containing the updated infos for the user.",
+          "description": " The Request body containing the updated infos for the user.   When updating a user with 'WORKLOAD_IDENTITY' as authType to 'PASSWORD' - api will return a 202 (no password string). A reset user request is required (after a successful user update) to get a user password string.",
           "required": true
         },
         "responses": {
@@ -5828,6 +5970,21 @@
               }
             },
             "description": "Not found: The requested resource was not found."
+          },
+          "412": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "preconditionFailedError": {
+                    "$ref": "#/components/examples/failedPreconditionError"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Precondition Failed: The user does not have PASSWORD as an active authentication type, so its password cannot be reset."
           },
           "422": {
             "content": {

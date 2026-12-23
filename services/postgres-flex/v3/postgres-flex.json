@@ -472,7 +472,7 @@
             "default": [
               "PASSWORD"
             ],
-            "description": "The authentication types to enable for the new user. Defaults to password-only ('PASSWORD') if omitted. Currently only one authentication type can be active at a time -- 'PASSWORD' and 'WORKLOAD_IDENTITY' together in the same array are rejected.",
+            "description": "The authentication types to enable for the new user.\n- Defaults to password-only (`PASSWORD`) if omitted.\n- Currently only one authentication type can be active at a time (`PASSWORD` and `WORKLOAD_IDENTITY` together in the same array are rejected).\n\n⚠️ **Note:** `WORKLOAD_IDENTITY` is only supported on instances running **PostgreSQL 18 or newer** and is only enabled for allowlisted projects/organizations.",
             "items": {
               "$ref": "#/components/schemas/user.authType"
             },
@@ -504,7 +504,7 @@
                 "$ref": "#/components/schemas/user.workloadIdentityParams"
               }
             ],
-            "description": "Parameters for the 'WORKLOAD_IDENTITY' authentication type. Required if 'authTypes' contains 'WORKLOAD_IDENTITY'.",
+            "description": "Parameters for the `WORKLOAD_IDENTITY` authentication type. Required if `authTypes` contains `WORKLOAD_IDENTITY`.\n\n⚠️ **Note:** This feature is only enabled for allowlisted projects/organizations and instances running **PostgreSQL 18 or newer**. Supplying this object is only permitted for enabled accounts. If your account does not have access, the request will be rejected.",
             "nullable": true,
             "x-go-type": "nullable.Nullable[UserWorkloadIdentityParams]",
             "x-go-type-import": {
@@ -1051,7 +1051,7 @@
       "PartialUpdateUserPayload": {
         "properties": {
           "authTypes": {
-            "description": "Replaces the user's authentication types without merging. Omitting this field leaves the existing authentication types unchanged. An explicit empty array is rejected -- authTypes must always resolve to at least one value. Currently only one authentication type can be active at a time -- 'PASSWORD' and 'WORKLOAD_IDENTITY' together in the same array are rejected.",
+            "description": "Replaces the user's authentication types without merging.\n- Omitting this field leaves the existing authentication types unchanged.\n- An explicit empty array (`[]`) is rejected — `authTypes` must always resolve to at least one value.\n- Currently only one authentication type can be active at a time (`PASSWORD` and `WORKLOAD_IDENTITY` together in the same array are rejected).\n- Dropping `WORKLOAD_IDENTITY` requires explicitly clearing `workloadIdentityParams` (`null`) if a service account mapping currently exists.\n\n⚠️ **Note:** `WORKLOAD_IDENTITY` is only supported on instances running **PostgreSQL 18 or newer** and is only enabled for allowlisted projects/organizations.",
             "items": {
               "$ref": "#/components/schemas/user.authType"
             },
@@ -1079,7 +1079,7 @@
                 "$ref": "#/components/schemas/user.workloadIdentityParams"
               }
             ],
-            "description": "Parameters for the 'WORKLOAD_IDENTITY' authentication type. Required if 'authTypes' contains 'WORKLOAD_IDENTITY', unless the user already has an SA mapping (see the request body description for the full omit/current-state fallback rules).",
+            "description": "Parameters for the `WORKLOAD_IDENTITY` authentication type.\n- Required if `authTypes` contains `WORKLOAD_IDENTITY`, unless the user already has a service account mapping.\n- Set to `null` when removing `WORKLOAD_IDENTITY` from `authTypes` to clear the existing service account mapping.\n\n⚠️ **Note:** This feature is only enabled for allowlisted projects/organizations and instances running **PostgreSQL 18 or newer**. Supplying this object is only permitted for enabled accounts. If your account does not have access, the request will be rejected.",
             "nullable": true,
             "x-go-type": "nullable.Nullable[UserWorkloadIdentityParams]",
             "x-go-type-import": {
@@ -1213,7 +1213,7 @@
             "default": [
               "PASSWORD"
             ],
-            "description": "The authentication types to enable for the user. Defaults to password-only ('PASSWORD') if omitted. Currently only one authentication type can be active at a time -- 'PASSWORD' and 'WORKLOAD_IDENTITY' together in the same array are rejected.",
+            "description": "The authentication types to enable for the user.\n- Defaults to password-only (`PASSWORD`) if omitted.\n- Currently only one authentication type can be active at a time (`PASSWORD` and `WORKLOAD_IDENTITY` together in the same array are rejected).\n\n⚠️ **Note:** `WORKLOAD_IDENTITY` is only supported on instances running **PostgreSQL 18 or newer** and is only enabled for allowlisted projects/organizations.",
             "items": {
               "$ref": "#/components/schemas/user.authType"
             },
@@ -1241,7 +1241,7 @@
                 "$ref": "#/components/schemas/user.workloadIdentityParams"
               }
             ],
-            "description": "Parameters for the 'WORKLOAD_IDENTITY' authentication type. Required if 'authTypes' contains 'WORKLOAD_IDENTITY'.",
+            "description": "Parameters for the `WORKLOAD_IDENTITY` authentication type. Required if `authTypes` contains `WORKLOAD_IDENTITY`.\n\n⚠️ **Note:** This feature is only enabled for allowlisted projects/organizations and instances running **PostgreSQL 18 or newer**. Supplying this object is only permitted for enabled accounts. If your account does not have access, the request will be rejected.",
             "nullable": true,
             "x-go-type": "nullable.Nullable[UserWorkloadIdentityParams]",
             "x-go-type-import": {
@@ -1967,7 +1967,7 @@
         "type": "string"
       },
       "user.password": {
-        "description": "The password for the user.",
+        "description": "The password for the user. Only set when the user is created or reset with the `PASSWORD` authentication type; empty (`\"\"`) for users created with `WORKLOAD_IDENTITY`.",
         "example": "password123",
         "type": "string"
       },
@@ -1979,7 +1979,7 @@
         "type": "string"
       },
       "user.serviceAccount": {
-        "description": "The email of a STACKIT service account that is allowed to authenticate as this user via Workload Identity Federation. The service account must belong to the same organization as the instance.",
+        "description": "The email of a STACKIT service account that is allowed to authenticate as this user via Workload Identity Federation. The service account must belong to the same organization as the instance and have a Federated Identity configured.",
         "example": "my-app-8c3yugry@sa.stackit.cloud",
         "type": "string"
       },
@@ -2000,7 +2000,7 @@
         "type": "string"
       },
       "user.workloadIdentityParams": {
-        "description": "Parameters for the 'WORKLOAD_IDENTITY' authentication type. Required if 'authTypes' contains 'WORKLOAD_IDENTITY'.\n\n⚠️ **Note:** This feature is only enabled for allowlisted projects/organizations. Supplying this object is only permitted for enabled accounts. If your account does not have access, the request will be rejected.\n",
+        "description": "Parameters for the `WORKLOAD_IDENTITY` authentication type. Present when `authTypes` contains `WORKLOAD_IDENTITY`.",
         "nullable": true,
         "properties": {
           "serviceAccounts": {
@@ -5083,7 +5083,7 @@
               }
             }
           },
-          "description": "The request body containing the user details.",
+          "description": "The request body containing the user details.\n\n**Authentication Types (`authTypes` \u0026 `workloadIdentityParams`):**\n- Defaults to password-only (`PASSWORD`) if `authTypes` is omitted.\n- Currently only one authentication type can be active at a time (`PASSWORD` and `WORKLOAD_IDENTITY` together in the same array are rejected).\n- When `authTypes` contains `WORKLOAD_IDENTITY`, `workloadIdentityParams` with at least one service account is required, and the response `password` field will be empty (`\"\"`).\n\n⚠️ **Note:** Workload Identity Federation (`WORKLOAD_IDENTITY`) is only supported on instances running **PostgreSQL 18 or newer** and is only enabled for allowlisted projects/organizations. Referenced service accounts must belong to the same organization as the instance and have a Federated Identity configured.\n",
           "required": true
         },
         "responses": {
@@ -5140,7 +5140,7 @@
                 }
               }
             },
-            "description": "Forbidden: No access for the requested resource."
+            "description": "Forbidden: No access for the requested resource, the organization is not enabled for Workload Identity Federation, or a referenced service account belongs to a different organization."
           },
           "404": {
             "content": {
@@ -5155,7 +5155,7 @@
                 }
               }
             },
-            "description": "Not found: The requested resource was not found."
+            "description": "Not found: The requested resource or referenced service account was not found."
           },
           "409": {
             "content": {
@@ -5185,7 +5185,7 @@
                 }
               }
             },
-            "description": "Precondition Failed: The precondition for this operation was not met."
+            "description": "Precondition Failed: The instance's PostgreSQL version does not support Workload Identity Federation (requires PostgreSQL 18 or newer), or a referenced service account has no Federated Identity configured."
           },
           "422": {
             "content": {
@@ -5561,7 +5561,7 @@
               }
             }
           },
-          "description": "The Request body containing the new information for the user. If empty request body is send via patch, then login and createdb roles are removed from user. 'authTypes' replaces the previous list without merging; omitting it leaves the existing authentication types unchanged. An explicit empty array is always rejected -- 'authTypes' must resolve to at least one value. 'WORKLOAD_IDENTITY' in 'authTypes' and a non-empty SA mapping in 'workloadIdentityParams' must always stay in lockstep: whichever of the two fields this request omits falls back to the user's current state, e.g. sending a new 'workloadIdentityParams' while omitting 'authTypes' is accepted only if 'WORKLOAD_IDENTITY' is already active (this is how the bound Service Account is swapped), and dropping 'WORKLOAD_IDENTITY' from 'authTypes' while omitting 'workloadIdentityParams' is accepted only if no SA mapping currently exists to leave orphaned. Sending both fields explicitly in the same request always overrides this fallback: 'workloadIdentityParams: null' is rejected if 'authTypes' still contains, or -- when omitted -- currently contains, 'WORKLOAD_IDENTITY'. Currently only one authentication type can be active at a time -- 'PASSWORD' and 'WORKLOAD_IDENTITY' together in the same array are rejected. Also, when updating a user with 'WORKLOAD_IDENTITY' as authType to 'PASSWORD' - api will return a 202 (no password string). A reset user request is required (after a successful user update) to get a user password string."
+          "description": "The request body containing the fields to update for the user. At least one field must be provided (an empty `{}` body is rejected with `400 Bad Request`).\n\n**Authentication Types (`authTypes` \u0026 `workloadIdentityParams`):**\n- **`authTypes` replacement:** Replaces the previous list without merging; omitting it leaves the existing authentication types unchanged. An explicit empty array (`[]`) is always rejected — `authTypes` must resolve to at least one value.\n- **Single active type:** Currently only one authentication type can be active at a time (`PASSWORD` and `WORKLOAD_IDENTITY` together in the same array are rejected).\n- **Lockstep requirement:** `WORKLOAD_IDENTITY` in `authTypes` and a non-empty service account mapping in `workloadIdentityParams` must always stay in lockstep. Whichever of the two fields this request omits falls back to the user's current state:\n  - Sending a new `workloadIdentityParams` while omitting `authTypes` is accepted only if `WORKLOAD_IDENTITY` is already active (this is how the bound service account is swapped).\n  - Dropping `WORKLOAD_IDENTITY` from `authTypes` while omitting `workloadIdentityParams` is rejected if a service account mapping currently exists — you must explicitly clear it with `\"workloadIdentityParams\": null`.\n  - Sending both fields explicitly in the same request always overrides the fallback (`\"workloadIdentityParams\": null` is rejected if `authTypes` still contains, or when omitted currently contains, `WORKLOAD_IDENTITY`).\n- **Switching from `WORKLOAD_IDENTITY` to `PASSWORD`:** The API returns `202 Accepted` without a password string. You must call the **Reset User** (`POST .../users/{userId}/reset`) endpoint after the update completes to generate and retrieve a new password.\n\n⚠️ **Note:** Workload Identity Federation (`WORKLOAD_IDENTITY`) is only supported on instances running **PostgreSQL 18 or newer** and is only enabled for allowlisted projects/organizations. Referenced service accounts must belong to the same organization as the instance and have a Federated Identity configured.\n"
         },
         "responses": {
           "202": {
@@ -5610,7 +5610,7 @@
                 }
               }
             },
-            "description": "Forbidden: No access for the requested resource."
+            "description": "Forbidden: No access for the requested resource, the organization is not enabled for Workload Identity Federation, or a referenced service account belongs to a different organization."
           },
           "404": {
             "content": {
@@ -5625,7 +5625,7 @@
                 }
               }
             },
-            "description": "Not found: The requested resource was not found."
+            "description": "Not found: The requested resource or referenced service account was not found."
           },
           "412": {
             "content": {
@@ -5640,7 +5640,7 @@
                 }
               }
             },
-            "description": "Precondition Failed: The precondition for this operation was not met."
+            "description": "Precondition Failed: The instance's PostgreSQL version does not support Workload Identity Federation (requires PostgreSQL 18 or newer), or a referenced service account has no Federated Identity configured."
           },
           "422": {
             "content": {
@@ -5733,7 +5733,7 @@
               }
             }
           },
-          "description": " The Request body containing the updated infos for the user.   When updating a user with 'WORKLOAD_IDENTITY' as authType to 'PASSWORD' - api will return a 202 (no password string). A reset user request is required (after a successful user update) to get a user password string.",
+          "description": "The request body containing the updated information for the user. This is a full replacement of the user configuration.\n\n**Authentication Types (`authTypes` \u0026 `workloadIdentityParams`):**\n- Defaults to password-only (`PASSWORD`) if `authTypes` is omitted.\n- Currently only one authentication type can be active at a time (`PASSWORD` and `WORKLOAD_IDENTITY` together in the same array are rejected).\n- When `authTypes` contains `WORKLOAD_IDENTITY`, `workloadIdentityParams` with at least one service account is required.\n- **Switching from `WORKLOAD_IDENTITY` to `PASSWORD`:** The API returns `202 Accepted` without a password string. You must call the **Reset User** (`POST .../users/{userId}/reset`) endpoint after the update completes to generate and retrieve a new password.\n\n⚠️ **Note:** Workload Identity Federation (`WORKLOAD_IDENTITY`) is only supported on instances running **PostgreSQL 18 or newer** and is only enabled for allowlisted projects/organizations. Referenced service accounts must belong to the same organization as the instance and have a Federated Identity configured.\n",
           "required": true
         },
         "responses": {
@@ -5783,7 +5783,7 @@
                 }
               }
             },
-            "description": "Forbidden: No access for the requested resource."
+            "description": "Forbidden: No access for the requested resource, the organization is not enabled for Workload Identity Federation, or a referenced service account belongs to a different organization."
           },
           "404": {
             "content": {
@@ -5798,7 +5798,7 @@
                 }
               }
             },
-            "description": "Not found: The requested resource was not found."
+            "description": "Not found: The requested resource or referenced service account was not found."
           },
           "412": {
             "content": {
@@ -5813,7 +5813,7 @@
                 }
               }
             },
-            "description": "Precondition Failed: The precondition for this operation was not met."
+            "description": "Precondition Failed: The instance's PostgreSQL version does not support Workload Identity Federation (requires PostgreSQL 18 or newer), or a referenced service account has no Federated Identity configured."
           },
           "422": {
             "content": {
